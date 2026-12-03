@@ -238,7 +238,9 @@ export async function deleteMonthUploads(year: number, month: number) {
 }
 
 export async function reprocessUpload(uploadId: string) {
-  const { data, error } = await supabase.rpc('process_royalty_upload', { p_upload_id: uploadId });
+  const { data, error } = await supabase.functions.invoke('refresh-royalty-statement-matches', {
+    body: { upload_id: uploadId },
+  });
   if (error) throw error;
   await triggerAchievementWorker();
   return data;
