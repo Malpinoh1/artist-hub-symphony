@@ -149,11 +149,15 @@ const RoyaltyUploadTab: React.FC = () => {
 
   const reprocess = async (id: string) => {
     try {
-      await reprocessUpload(id);
-      toast.success('Reprocessed');
+      const result: any = await reprocessUpload(id);
+      toast.success(`Refresh complete: ${result?.matched ?? result?.matched_rows ?? 0} matched, ${result?.unmatched ?? result?.unmatched_rows ?? 0} unmatched`);
       loadAll();
+      if (activeUpload === id) {
+        const rows = await fetchUnmatchedRows(id);
+        setUnmatched(rows);
+      }
     } catch (e: any) {
-      toast.error(e.message || 'Reprocess failed');
+      toast.error(e.message || 'Refresh failed');
     }
   };
 
@@ -215,7 +219,7 @@ const RoyaltyUploadTab: React.FC = () => {
           <Alert>
             <AlertTriangle className="h-4 w-4" />
             <AlertDescription>
-              Supports <strong>ONErpm</strong> and <strong>SoundOn</strong> statements (CSV or XLSX). The distributor is auto-detected from the file's headers. Rows are matched by ISRC → UPC → track title → artist account name.
+              Supports <strong>ONErpm</strong> and <strong>SoundOn</strong> statements (CSV or XLSX). The distributor is auto-detected from the file's headers. Rows are matched using exact ISRC and UPC identifiers. Ambiguous or conflicting identifiers remain unmatched for manual review.
             </AlertDescription>
           </Alert>
 
@@ -343,7 +347,7 @@ const RoyaltyUploadTab: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => reprocess(u.id)} title="Reprocess this upload">
+                          <Button variant="ghost" size="sm" onClick={() => reprocess(u.id)} title="Refresh & rematch this statement">
                             <RotateCw className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => notify(u.id)} title="Resend artist notifications">
