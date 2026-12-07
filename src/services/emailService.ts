@@ -161,37 +161,39 @@ export const sendEmailVerification = async (email: string, link: string, name?: 
   return sendEmail(email, '✉️ Verify Your MALPINOHdistro Email', html);
 };
 
-// Marketing email
-export const sendMarketingEmail = async (email: string, name: string, subject: string, content: string, actionLabel?: string, actionUrl?: string): Promise<EmailResult> => {
-  const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8fafc;">
-      <div style="background: white; border-radius: 12px; padding: 32px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-        <div style="text-align: center; margin-bottom: 32px;">
-          <h1 style="color: #1e40af; font-size: 28px; margin: 0; font-weight: bold;">MALPINOHdistro</h1>
-        </div>
-        <div style="margin-bottom: 24px;">
-          <h2 style="color: #1f2937; font-size: 20px; margin-bottom: 16px;">Hello ${name}!</h2>
-          <div style="color: #6b7280; font-size: 16px; line-height: 1.6;">
-            ${content}
-          </div>
-        </div>
-        ${actionLabel && actionUrl ? `
-          <div style="text-align: center; margin: 32px 0;">
-            <a href="${actionUrl}" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: white; padding: 16px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
-              ${actionLabel}
-            </a>
-          </div>
-        ` : ''}
-        <div style="text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-          <p style="color: #9ca3af; font-size: 12px;">© 2024 MALPINOHdistro. All rights reserved.</p>
-        </div>
-      </div>
-    </div>
-  `;
+// Convert plain text or basic HTML into consistently spaced, email-safe content.
+const escapeEmailText = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
 
-  return sendEmail(email, subject, html);
+const formatMarketingContent = (content: string) => {
+  const trimmed = content.trim();
+  const containsHtml = /<\/?[a-z][\s\S]*>/i.test(trimmed);
+  const source = containsHtml ? trimmed : trimmed.split(/\n\s*\n/).filter((p) => p.trim()).map((p) => '<p>' + escapeEmailText(p.trim()).replace(/\n/g, '<br>') + '</p>').join('');
+  const safe = DOMPurify.sanitize(source, { USE_PROFILES: { html: true }, ALLOWED_TAGS: ['p','br','strong','b','em','i','u','a','ul','ol','li','h2','h3','blockquote','div','span'], ALLOWED_ATTR: ['href','target','rel'] });
+  return safe
+    .replace(/<p(\s[^>]*)?>/gi, '<p style="margin:0 0 16px;padding:0;color:#374151;font-size:16px;line-height:1.7;text-align:left;">')
+    .replace(/<h2(\s[^>]*)?>/gi, '<h2 style="margin:24px 0 12px;color:#111827;font-size:21px;line-height:1.35;font-weight:700;text-align:left;">')
+    .replace(/<h3(\s[^>]*)?>/gi, '<h3 style="margin:20px 0 10px;color:#111827;font-size:18px;line-height:1.4;font-weight:700;text-align:left;">')
+    .replace(/<ul(\s[^>]*)?>/gi, '<ul style="margin:0 0 18px;padding-left:24px;color:#374151;font-size:16px;line-height:1.7;text-align:left;">')
+    .replace(/<ol(\s[^>]*)?>/gi, '<ol style="margin:0 0 18px;padding-left:24px;color:#374151;font-size:16px;line-height:1.7;text-align:left;">')
+    .replace(/<li(\s[^>]*)?>/gi, '<li style="margin:0 0 7px;padding:0;text-align:left;">')
+    .replace(/<blockquote(\s[^>]*)?>/gi, '<blockquote style="margin:18px 0;padding:12px 16px;border-left:4px solid #7c3aed;background:#f5f3ff;color:#374151;line-height:1.65;">');
 };
 
+export const buildMarketingEmailHtml = (name: string, content: string, actionLabel?: string, actionUrl?: string) => {
+  const safeName = escapeEmailText(name || 'Artist');
+  const formattedContent = formatMarketingContent(content);
+  const safeLabel = escapeEmailText(actionLabel || '');
+  let safeUrl = '';
+  try { const parsed = new URL(actionUrl || ''); if (parsed.protocol === 'https:' || parsed.protocol === 'http:') safeUrl = escapeEmailText(parsed.toString()); } catch { safeUrl = ''; }
+  const button = safeLabel && safeUrl ? '<tr><td align="center" style="padding:12px 28px 32px;"><table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" bgcolor="#6d28d9" style="border-radius:8px;"><a href="' + safeUrl + '" target="_blank" style="display:inline-block;padding:15px 28px;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;line-height:20px;text-decoration:none;border-radius:8px;">' + safeLabel + '</a></td></tr></table></td></tr>' : '';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><title>MALPINOHDISTRO</title></head><body style="margin:0;padding:0;width:100%;background:#f3f4f6;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f3f4f6"><tr><td align="center" style="padding:28px 12px;"><table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;"><tr><td align="center" bgcolor="#21113d" style="padding:28px 24px;background:#21113d;"><div style="font-family:Arial,Helvetica,sans-serif;font-size:25px;line-height:32px;font-weight:700;color:#fff;">MALPINOHDISTRO</div><div style="padding-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:17px;letter-spacing:1.5px;color:#ddd6fe;">GLOBAL MUSIC DISTRIBUTION</div></td></tr><tr><td style="padding:32px 32px 8px;font-family:Arial,Helvetica,sans-serif;color:#374151;text-align:left;"><p style="margin:0 0 20px;color:#111827;font-size:17px;line-height:1.6;text-align:left;">Hello ' + safeName + ',</p><div style="font-family:Arial,Helvetica,sans-serif;color:#374151;font-size:16px;line-height:1.7;text-align:left;overflow-wrap:break-word;">' + formattedContent + '</div></td></tr>' + button + '<tr><td style="padding:22px 28px;background:#faf9fc;border-top:1px solid #eeeaf4;text-align:center;"><p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#6b7280;">Your music. Your journey. Our distribution.</p><p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:17px;color:#9ca3af;">© ' + new Date().getFullYear() + ' MALPINOHDISTRO. All rights reserved.</p><p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:17px;"><a href="https://malpinohdistro.com.ng" style="color:#6d28d9;text-decoration:underline;">malpinohdistro.com.ng</a></p></td></tr></table></td></tr></table></body></html>';
+};
+
+// Marketing email
+export const sendMarketingEmail = async (email: string, name: string, subject: string, content: string, actionLabel?: string, actionUrl?: string): Promise<EmailResult> => {
+  const html = buildMarketingEmailHtml(name, content, actionLabel, actionUrl);
+  return sendEmail(email, subject, html);
+};
 // Release submission email
 export const sendReleaseSubmissionEmail = async (email: string, releaseTitle: string, artistName: string): Promise<EmailResult> => {
   const html = `
