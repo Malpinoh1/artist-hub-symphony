@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '../../integrations/supabase/client';
-import { sendMarketingEmail } from '../../services/emailService';
+import { buildMarketingEmailHtml, sendMarketingEmail } from '../../services/emailService';
 import DOMPurify from 'dompurify';
 
 interface MarketingRecipient {
@@ -181,9 +181,14 @@ True marketing_emails: ${allProfiles?.filter(p => p.marketing_emails === true).l
     }
   };
 
-  const getPreviewContent = () => {
-    return emailData.content || "Your marketing message will appear here...";
-  };
+  const getPreviewContent = () => DOMPurify.sanitize(
+    buildMarketingEmailHtml(
+      'Alex Morgan',
+      emailData.content || 'Your marketing message will appear here...',
+      emailData.actionLabel || undefined,
+      emailData.actionUrl || undefined
+    )
+  );
 
   return (
     <div className="space-y-6">
@@ -235,12 +240,12 @@ True marketing_emails: ${allProfiles?.filter(p => p.marketing_emails === true).l
                 id="content"
                 value={emailData.content}
                 onChange={(e) => handleInputChange('content', e.target.value)}
-                placeholder="Write your marketing message here... You can use HTML for formatting."
+                placeholder="Write your message here. Use a blank line between paragraphs. Basic HTML is also supported."
                 rows={10}
                 className="border-slate-300 focus:border-blue-500 resize-none"
               />
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                HTML formatting is supported. This will be sent with MALPINOHdistro branding.
+                Plain text is automatically arranged into readable paragraphs. Basic HTML headings, links and lists are supported.
               </p>
             </div>
 
@@ -274,19 +279,16 @@ True marketing_emails: ${allProfiles?.filter(p => p.marketing_emails === true).l
             {/* Email Preview */}
             <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-800">
               <h4 className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Preview:</h4>
-              <div className="bg-white dark:bg-slate-900 p-4 rounded border text-sm">
-                <div className="border-b pb-2 mb-3">
-                  <strong>From:</strong> MALPINOHdistro &lt;marketing@malpinohdistro.com.ng&gt;<br/>
-                  <strong>Subject:</strong> {emailData.subject || "Your subject line"}
+              <div className="overflow-hidden rounded border bg-white dark:bg-slate-900">
+                <div className="border-b bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <p><strong>From:</strong> MALPINOHDISTRO &lt;no-reply@malpinohdistro.com.ng&gt;</p>
+                  <p className="mt-1"><strong>Subject:</strong> {emailData.subject || "Your subject line"}</p>
                 </div>
-                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getPreviewContent()) }} />
-                {emailData.actionLabel && emailData.actionUrl && (
-                  <div className="mt-4">
-                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                      {emailData.actionLabel}
-                    </Button>
+                <div className="bg-slate-100 p-2 sm:p-4">
+                  <div className="mx-auto w-full max-w-[600px] overflow-hidden rounded-xl bg-white shadow-sm">
+                    <div dangerouslySetInnerHTML={{ __html: getPreviewContent() }} />
                   </div>
-                )}
+                </div>
               </div>
             </div>
 
