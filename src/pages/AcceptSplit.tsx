@@ -34,6 +34,7 @@ const AcceptSplit: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
     if (!token) { setError('No invitation token provided.'); setLoading(false); return; }
+    if (!user) { setLoading(false); return; }
     (async () => {
       try {
         const { data, error: lookupError } = await (supabase as any)
@@ -49,7 +50,7 @@ const AcceptSplit: React.FC = () => {
       }
     })();
     return () => { cancelled = true; };
-  }, [token]);
+  }, [token, user?.id, user?.email]);
 
   const respond = async (accept: boolean) => {
     if (!invitation || !user || !token) return;
@@ -77,6 +78,23 @@ const AcceptSplit: React.FC = () => {
   };
 
   if (loading) return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen p-4 bg-background">
+        <Card className="max-w-md w-full">
+          <CardContent className="py-12 text-center space-y-4">
+            <Music className="h-10 w-10 mx-auto text-primary" />
+            <h2 className="font-semibold text-lg">Sign in to view your royalty invitation</h2>
+            <p className="text-sm text-muted-foreground">Sign in using the email address that received this invitation. For security, only that account can view and accept the split.</p>
+            <Button onClick={() => navigate(`/auth?redirect=${encodeURIComponent(`/accept-split?token=${token}`)}`)} className="min-h-[44px]">
+              <LogIn className="h-4 w-4 mr-2" />Sign In / Create Account
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (error || !invitation) {
     return (
