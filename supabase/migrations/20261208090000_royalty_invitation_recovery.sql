@@ -48,7 +48,9 @@ AS $$
   LEFT JOIN public.tracks t ON t.id = s.track_id
   LEFT JOIN public.releases r ON r.id = s.release_id
   LEFT JOIN public.artists a ON a.id = s.owner_artist_id
-  WHERE sr.invitation_token = p_token
+  WHERE auth.uid() IS NOT NULL
+    AND lower(trim(sr.email)) = lower(trim(COALESCE(auth.jwt() ->> 'email', '')))
+    AND sr.invitation_token = p_token
   LIMIT 1;
 $$;
 
