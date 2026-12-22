@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Download, Disc3, Music2, RefreshCw, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminRole } from '@/hooks/useAdminRole';
@@ -34,7 +34,7 @@ const Wrapped: React.FC = () => {
   const [roster, setRoster] = useState<ArtistAccount[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [slideIndex, setSlideIndex] = useState(0);
+  const [slideIndex, setSlideIndex] = useState(0);\n  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     if (roleLoading || !isAdmin) return;
@@ -180,7 +180,7 @@ const Wrapped: React.FC = () => {
           <Card><CardContent className="p-5"><Sparkles className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Strongest reported month</p><p className="mt-1 text-2xl font-black">{loading || !streams.length ? '—' : strongestMonth.month}</p><p className="text-xs text-muted-foreground">{loading || !streams.length ? 'No monthly data' : fmt(strongestMonth.streams) + ' streams'}</p></CardContent></Card>
         </div>
 
-        <Card className="overflow-hidden border-0 bg-[#100d20] text-white shadow-xl">
+        <Card className="overflow-hidden border-0 bg-[#100d20] text-white shadow-xl" onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0]?.clientX - touchStartX.current; touchStartX.current = null; if (delta < -45) setSlideIndex((value) => (value + 1) % slides.length); if (delta > 45) setSlideIndex((value) => Math.max(0, value - 1)); }}>
           <CardContent className="p-0">
             <div className="flex gap-1 px-4 pt-4">{slides.map((slide, index) => <div key={slide.title + index} className={`h-1.5 flex-1 rounded-full ${index <= slideIndex ? 'bg-fuchsia-300' : 'bg-white/20'}`}/>)}</div>
             <div className="flex min-h-[420px] flex-col justify-between p-7 sm:min-h-[500px] sm:p-12">
