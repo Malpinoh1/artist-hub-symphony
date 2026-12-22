@@ -113,7 +113,7 @@ const Wrapped: React.FC = () => {
     { eyebrow: 'TIKTOK UGC', title: 'UGC STREAMS', value: 'NOT AVAILABLE', detail: 'TikTok UGC data source has not yet been verified. This is separate from music streams.', kind: 'notice' },
     { eyebrow: 'YOUR ROYALTIES', title: 'REPORTED ROYALTIES', value: earningsText.join(' · ') || 'NOT AVAILABLE', detail: 'Reported account-level royalty totals. Currencies are shown separately; no conversion is applied.', kind: 'list' },
     { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
-  ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, streams.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText, artistRankings]);
+  ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText, artistRankings]);
 
   const downloadShareCard = async () => {
     const canvas = document.createElement('canvas');
