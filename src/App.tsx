@@ -195,7 +195,7 @@ const AppContent = () => {
         <Route path="/royalty-splits" element={<DashboardPage><ArtistRoyaltySplits /></DashboardPage>} />
         <Route path="/artist-hub" element={<DashboardPage><ArtistHub /></DashboardPage>} />
         <Route path="/achievements" element={<DashboardPage><Achievements /></DashboardPage>} />
-        <Route path="/wrapped" element={<AdminPage><Wrapped /></AdminPage>} />
+        <Route path="/wrapped" element={<DashboardPage><Wrapped /></DashboardPage>} />
         <Route path="/collective/center" element={<DashboardPage><CollectiveCenter /></DashboardPage>} />
 
         <Route path="/settings/payments" element={<DashboardPage><PaymentHistory /></DashboardPage>} />
