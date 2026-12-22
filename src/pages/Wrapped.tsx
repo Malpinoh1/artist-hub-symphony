@@ -34,7 +34,8 @@ const Wrapped: React.FC = () => {
   const [roster, setRoster] = useState<ArtistAccount[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [slideIndex, setSlideIndex] = useState(0);\n  const touchStartX = useRef<number | null>(null);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     if (roleLoading || !isAdmin) return;
