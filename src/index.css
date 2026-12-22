@@ -295,3 +295,51 @@ main > * > * {
     min-width: 0;
   }
 }
+
+
+/* MALPINOHdistro Wrapped story motion: GPU-friendly transforms and reduced-motion support. */
+@keyframes wrapped-slide-enter {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes wrapped-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes wrapped-wave-pulse {
+  0%, 100% { transform: scaleY(.48); opacity: .55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes wrapped-art-reveal {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.wrapped-slide-enter {
+  animation: wrapped-slide-enter 720ms cubic-bezier(.32,.72,0,1) both;
+}
+.wrapped-orbit {
+  transform-origin: center;
+  animation: wrapped-orbit 42s cubic-bezier(.4,0,.2,1) infinite;
+}
+.wrapped-wave > span {
+  transform-origin: center;
+  animation: wrapped-wave-pulse 1.35s cubic-bezier(.32,.72,0,1) infinite;
+}
+.wrapped-wave > span:nth-child(3n) { animation-delay: -420ms; }
+.wrapped-wave > span:nth-child(3n + 1) { animation-delay: -780ms; }
+.wrapped-release-grid > div {
+  animation: wrapped-art-reveal 650ms cubic-bezier(.32,.72,0,1) both;
+}
+.wrapped-release-grid > div:nth-child(2) { animation-delay: 70ms; }
+.wrapped-release-grid > div:nth-child(3) { animation-delay: 140ms; }
+.wrapped-release-grid > div:nth-child(4) { animation-delay: 210ms; }
+.wrapped-release-grid > div:nth-child(5) { animation-delay: 280ms; }
+.wrapped-release-grid > div:nth-child(6) { animation-delay: 350ms; }
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-slide-enter,
+  .wrapped-orbit,
+  .wrapped-wave > span,
+  .wrapped-release-grid > div {
+    animation: none !important;
+  }
+}
