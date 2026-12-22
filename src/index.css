@@ -516,3 +516,29 @@ main > * > * {
     overflow-y: auto;
   }
 }
+
+
+/* Animated MALPINOHdistro logo field behind every Wrapped story slide. */
+@keyframes wrapped-logo-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-12deg) scale(.94); opacity: .10; }
+  50% { transform: translate3d(16px, -22px, 0) rotate(4deg) scale(1.06); opacity: .19; }
+}
+.wrapped-logo-watermarks {
+  contain: paint;
+}
+.wrapped-logo-watermark {
+  position: absolute;
+  width: clamp(112px, 22vw, 230px);
+  height: auto;
+  object-fit: contain;
+  opacity: .14;
+  filter: grayscale(1) brightness(0) invert(1);
+  animation: wrapped-logo-drift 13s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-logo-watermark {
+    animation: none !important;
+    opacity: .15;
+  }
+}
