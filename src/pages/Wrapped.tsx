@@ -154,11 +154,17 @@ const Wrapped: React.FC = () => {
   const toggleFullscreen = async () => {
     const target = previewRef.current;
     if (!target) return;
-    try {
+    if (isFullscreen) {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else await target.requestFullscreen();
+      else setIsFullscreen(false);
+      return;
+    }
+    try {
+      if (target.requestFullscreen) await target.requestFullscreen();
+      else setIsFullscreen(true);
     } catch {
-      setError('Full-screen mode is not available in this browser. You can still expand the preview using your browser controls.');
+      // CSS full-viewport fallback for mobile browsers without element fullscreen support.
+      setIsFullscreen(true);
     }
   };
 
@@ -200,7 +206,7 @@ const Wrapped: React.FC = () => {
           <Card><CardContent className="p-5"><Sparkles className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Strongest reported month</p><p className="mt-1 text-2xl font-black">{loading || totalStreams <= 0 ? '—' : strongestMonth.month}</p><p className="text-xs text-muted-foreground">{loading || totalStreams <= 0 ? 'No monthly data' : fmt(strongestMonth.streams) + ' streams'}</p></CardContent></Card>
         </div>
 
-        <Card ref={previewRef} className={`overflow-hidden border-0 bg-[#100d20] text-white shadow-xl ${isFullscreen ? "h-[100dvh] w-screen max-w-none rounded-none" : "w-full"}`} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0]?.clientX - touchStartX.current; touchStartX.current = null; if (delta < -45) setSlideIndex((value) => (value + 1) % slides.length); if (delta > 45) setSlideIndex((value) => Math.max(0, value - 1)); }}>
+        <Card ref={previewRef} className={`overflow-hidden border-0 bg-[#100d20] text-white shadow-xl ${isFullscreen ? "fixed inset-0 z-[100] h-[100dvh] w-screen max-w-none rounded-none" : "w-full"}`} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0]?.clientX - touchStartX.current; touchStartX.current = null; if (delta < -45) setSlideIndex((value) => (value + 1) % slides.length); if (delta > 45) setSlideIndex((value) => Math.max(0, value - 1)); }}>
           <CardContent className="p-0">
             <div className="flex gap-1 px-4 pt-4">{slides.map((slide, index) => <div key={slide.title + index} className={`h-1.5 flex-1 rounded-full ${index <= slideIndex ? 'bg-fuchsia-300' : 'bg-white/20'}`}/>)}</div>
             <div className={`flex flex-col justify-between p-7 sm:p-12 ${isFullscreen ? "h-[calc(100dvh-1.5rem)] min-h-0" : "min-h-[70svh] sm:min-h-[72svh]"}`}>
