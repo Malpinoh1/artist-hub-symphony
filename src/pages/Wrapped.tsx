@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 
 type Account = { id: string; name: string; account_type: string };
-type Release = { id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null; artist_account_id: string | null };\ntype ArtistAccount = { id: string; artist_name: string; signing_status: string };
+type Release = { id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null; artist_account_id: string | null };
+type ArtistAccount = { id: string; artist_name: string; signing_status: string };
 type StreamRow = { streams: number | null; release_id: string | null; period_month: number; period_year: number };
 type EarningsRow = { currency: string; total_earnings: number | null };
 
@@ -29,7 +30,8 @@ const Wrapped: React.FC = () => {
   const [releases, setReleases] = useState<Release[]>([]);
   const [streams, setStreams] = useState<StreamRow[]>([]);
   const [earnings, setEarnings] = useState<EarningsRow[]>([]);
-  const [signedCount, setSignedCount] = useState(0);\n  const [roster, setRoster] = useState<ArtistAccount[]>([]);
+  const [signedCount, setSignedCount] = useState(0);
+  const [roster, setRoster] = useState<ArtistAccount[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
@@ -37,7 +39,7 @@ const Wrapped: React.FC = () => {
   useEffect(() => {
     if (roleLoading || !isAdmin) return;
     let active = true;
-    supabase.from('artists').select('id,name,account_type').order('name').then(({ data, error: queryError }) => {
+    supabase.rpc('get_wrapped_2026_admin_accounts').then(({ data, error: queryError }) => {
       if (!active) return;
       if (queryError) { setError(queryError.message); return; }
       const list = (data || []) as Account[];
@@ -54,22 +56,18 @@ const Wrapped: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      const [releaseResult, streamResult, earningResult] = await Promise.all([
-        supabase.from('releases').select('id,title,release_date,release_type,cover_art_url,status,total_tracks,artist_account_id').eq('artist_id', selected.id).order('release_date', { ascending: true }),
-        supabase.from('monthly_stream_stats').select('streams,release_id,period_month,period_year').eq('artist_id', selected.id).eq('period_year', 2026),
-        supabase.from('monthly_artist_earnings').select('currency,total_earnings').eq('artist_id', selected.id).eq('period_year', 2026),
-      ]);
-      if (releaseResult.error) throw releaseResult.error;
-      if (streamResult.error) throw streamResult.error;
-      if (earningResult.error) throw earningResult.error;
-      setReleases((releaseResult.data || []) as Release[]);
-      setStreams((streamResult.data || []) as StreamRow[]);
-      setEarnings((earningResult.data || []) as EarningsRow[]);
-      if (selected.account_type === 'label') {
-        const { data, error: rosterError } = await supabase.from('artist_accounts').select('id').eq('owner_id', selected.id).eq('signing_status', 'signed');
-        if (rosterError) throw rosterError;
-        setSignedCount(data?.length || 0);
-      } else setSignedCount(0);
+      const { data, error: previewError } = await supabase.rpc('get_wrapped_2026_admin_preview', { p_artist_id: selected.id });
+      if (previewError) throw previewError;
+      const payload = (data || {}) as { releases?: Release[]; streams?: StreamRow[]; earnings?: EarningsRow[]; roster?: ArtistAccount[] };
+      const releaseRows = payload.releases || [];
+      const streamRows = payload.streams || [];
+      const earningRows = payload.earnings || [];
+      const rosterRows = payload.roster || [];
+      setReleases(releaseRows);
+      setStreams(streamRows);
+      setEarnings(earningRows);
+      setRoster(selected.account_type === 'label' ? rosterRows : []);
+      setSignedCount(selected.account_type === 'label' ? rosterRows.length : 0);
       setSlideIndex(0);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Wrapped data could not be loaded.');
@@ -96,14 +94,16 @@ const Wrapped: React.FC = () => {
     result[currency] = (result[currency] || 0) + Number(row.total_earnings || 0);
     return result;
   }, {});
-  const earningsText = Object.entries(earningsByCurrency).map(([currency, amount]) => `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`);\n  const artistRankings = roster.map((artist) => ({ name: artist.artist_name, streams: releases.filter((release) => release.artist_account_id === artist.id).reduce((sum, release) => sum + streams.filter((row) => row.release_id === release.id).reduce((releaseSum, row) => releaseSum + Number(row.streams || 0), 0), 0) })).filter((artist) => artist.streams > 0).sort((a, b) => b.streams - a.streams);
+  const earningsText = Object.entries(earningsByCurrency).map(([currency, amount]) => `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`);
+  const artistRankings = roster.map((artist) => ({ name: artist.artist_name, streams: releases.filter((release) => release.artist_account_id === artist.id).reduce((sum, release) => sum + streams.filter((row) => row.release_id === release.id).reduce((releaseSum, row) => releaseSum + Number(row.streams || 0), 0), 0) })).filter((artist) => artist.streams > 0).sort((a, b) => b.streams - a.streams);
   const slides = useMemo(() => [
     { eyebrow: 'YOUR YEAR IN MUSIC', title: 'WRAPPED', value: '2026', detail: selected?.name || 'MALPINOHdistro artist', kind: 'intro' },
     { eyebrow: 'THE YEAR IN NUMBERS', title: 'MUSIC STREAMS', value: fmt(totalStreams), detail: 'Reported music streams · Jan–Dec 2026', kind: 'stat' },
     { eyebrow: 'YOUR CATALOGUE', title: 'RELEASES IN 2026', value: fmt(yearReleases.length), detail: 'Releases with a release date in 2026', kind: 'stat' },
     { eyebrow: 'YOUR PEAK', title: 'STRONGEST MONTH', value: streams.length ? strongestMonth.month.toUpperCase() : 'NOT AVAILABLE', detail: streams.length ? `${fmt(strongestMonth.streams)} reported music streams` : 'No monthly stream records available', kind: 'stat' },
     { eyebrow: 'YOUR BIGGEST RELEASE', title: releaseStreams[0]?.title || 'NO LINKED RELEASE DATA', value: releaseStreams[0] ? fmt(releaseStreams[0].streams) : '—', detail: '2026 reported streams linked to this release', kind: 'release' },
-    { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Ranked only from records linked to a release', kind: 'list' },\n    ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Ranked from release-linked streams for signed artist accounts only.', kind: 'list' }] : []),
+    { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Ranked only from records linked to a release', kind: 'list' },
+    ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Ranked from release-linked streams for signed artist accounts only.', kind: 'list' }] : []),
     { eyebrow: 'TIKTOK UGC', title: 'UGC STREAMS', value: 'NOT AVAILABLE', detail: 'TikTok UGC data source has not yet been verified. This is separate from music streams.', kind: 'notice' },
     { eyebrow: 'YOUR ROYALTIES', title: 'VERIFIED EARNINGS', value: earningsText.join(' · ') || 'NOT AVAILABLE', detail: 'Currencies are shown separately; no conversion is applied.', kind: 'list' },
     { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
