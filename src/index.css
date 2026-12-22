@@ -393,3 +393,36 @@ main > * > * {
     border-radius: 0;
   }
 }
+
+
+/* Staggered number and cover-art reveals for the Wrapped experience. */
+@keyframes wrapped-number-pop {
+  0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(.88); filter: blur(8px); }
+  65% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.025); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes wrapped-cover-pop {
+  0% { opacity: 0; transform: translate3d(0, 24px, 0) rotate(-5deg) scale(.82); filter: blur(7px); }
+  70% { opacity: 1; transform: translate3d(0, -4px, 0) rotate(1deg) scale(1.035); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); filter: blur(0); }
+}
+.wrapped-number-enter {
+  display: inline-block;
+  transform-origin: left center;
+  animation: wrapped-number-pop 780ms cubic-bezier(.2,.8,.2,1) both;
+}
+.wrapped-artwork-reveal {
+  animation: wrapped-cover-pop 820ms cubic-bezier(.2,.8,.2,1) both;
+}
+.wrapped-release-grid > div:nth-child(1) .wrapped-artwork-reveal { animation-delay: 80ms; }
+.wrapped-release-grid > div:nth-child(2) .wrapped-artwork-reveal { animation-delay: 150ms; }
+.wrapped-release-grid > div:nth-child(3) .wrapped-artwork-reveal { animation-delay: 220ms; }
+.wrapped-release-grid > div:nth-child(4) .wrapped-artwork-reveal { animation-delay: 290ms; }
+.wrapped-release-grid > div:nth-child(5) .wrapped-artwork-reveal { animation-delay: 360ms; }
+.wrapped-release-grid > div:nth-child(6) .wrapped-artwork-reveal { animation-delay: 430ms; }
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-number-enter,
+  .wrapped-artwork-reveal {
+    animation: none !important;
+  }
+}
