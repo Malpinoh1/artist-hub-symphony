@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 
 type Account = { id: string; name: string; account_type: string };
-type Release = { id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null; artist_account_id: string | null };
+type Release = { id: string; artist_id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null; artist_account_id: string | null };
 type ArtistAccount = { id: string; artist_name: string; signing_status: string };
 type StreamRow = { streams: number | null; release_id: string | null; period_month: number; period_year: number };
 type EarningsRow = { currency: string; total_earnings: number | null };
@@ -82,7 +82,7 @@ const Wrapped: React.FC = () => {
   const totalStreams = streams.reduce((sum, row) => sum + Number(row.streams || 0), 0);
   const unlinkedStreamRows = streams.filter((row) => !row.release_id);
   const unlinkedStreamTotal = unlinkedStreamRows.reduce((sum, row) => sum + Number(row.streams || 0), 0);
-  const yearReleases = releases.filter((release) => release.status === 'Approved' && release.release_date >= '2026-01-01' && release.release_date <= '2026-12-31');
+  const yearReleases = releases.filter((release) => release.artist_id === selected?.id && release.status === 'Approved' && release.release_date >= '2026-01-01' && release.release_date <= '2026-12-31');
   const monthly = Array.from({ length: 12 }, (_, index) => ({
     month: new Date(2026, index, 1).toLocaleString('en', { month: 'long' }),
     streams: streams.filter((row) => row.period_month === index + 1).reduce((sum, row) => sum + Number(row.streams || 0), 0),
@@ -92,12 +92,15 @@ const Wrapped: React.FC = () => {
     ...release,
     streams: streams.filter((row) => row.release_id === release.id).reduce((sum, row) => sum + Number(row.streams || 0), 0),
   })).filter((release) => release.streams > 0).sort((a, b) => b.streams - a.streams);
-  const earningsByCurrency = earnings.reduce<Record<string, number>>((result, row) => {
+  const earningsByCurrency = useMemo(() => earnings.reduce<Record<string, number>>((result, row) => {
     const currency = row.currency || 'Unspecified';
     result[currency] = (result[currency] || 0) + Number(row.total_earnings || 0);
     return result;
-  }, {});
-  const earningsText = Object.entries(earningsByCurrency).map(([currency, amount]) => `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`);
+  }, {}), [earnings]);
+  const earningsText = useMemo(
+    () => Object.entries(earningsByCurrency).map(([currency, amount]) => currency + ' ' + amount.toLocaleString(undefined, { maximumFractionDigits: 2 })),
+    [earningsByCurrency],
+  );
   const artistRankings = roster.map((artist) => ({ name: artist.artist_name, streams: releases.filter((release) => release.artist_account_id === artist.id).reduce((sum, release) => sum + streams.filter((row) => row.release_id === release.id).reduce((releaseSum, row) => releaseSum + Number(row.streams || 0), 0), 0) })).filter((artist) => artist.streams > 0).sort((a, b) => b.streams - a.streams);
   const slides = useMemo(() => [
     { eyebrow: 'YOUR YEAR IN MUSIC', title: 'WRAPPED', value: '2026', detail: selected?.name || 'MALPINOHdistro artist', kind: 'intro' },
@@ -106,11 +109,11 @@ const Wrapped: React.FC = () => {
     { eyebrow: 'YOUR PEAK', title: 'STRONGEST MONTH', value: totalStreams > 0 ? strongestMonth.month.toUpperCase() : 'NOT AVAILABLE', detail: totalStreams > 0 ? `${fmt(strongestMonth.streams)} reported music streams` : 'No monthly stream records available', kind: 'stat' },
     { eyebrow: 'YOUR BIGGEST RELEASE', title: releaseStreams[0]?.title || 'NO LINKED RELEASE DATA', value: releaseStreams[0] ? fmt(releaseStreams[0].streams) : '—', detail: '2026 reported streams linked to this release', kind: 'release' },
     { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Ranked only from records linked to a release', kind: 'list' },
-    ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Ranked from release-linked streams for signed artist accounts only.', kind: 'list' }] : []),
+    ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Based on this label account’s reported streams for releases linked to signed artist accounts.', kind: 'list' }] : []),
     { eyebrow: 'TIKTOK UGC', title: 'UGC STREAMS', value: 'NOT AVAILABLE', detail: 'TikTok UGC data source has not yet been verified. This is separate from music streams.', kind: 'notice' },
     { eyebrow: 'YOUR ROYALTIES', title: 'REPORTED ROYALTIES', value: earningsText.join(' · ') || 'NOT AVAILABLE', detail: 'Reported account-level royalty totals. Currencies are shown separately; no conversion is applied.', kind: 'list' },
     { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
-  ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, streams.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText.join('|'), artistRankings]);
+  ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, streams.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText, artistRankings]);
 
   const downloadShareCard = async () => {
     const canvas = document.createElement('canvas');
@@ -209,7 +212,7 @@ const Wrapped: React.FC = () => {
         </div>
 
         <Card><CardHeader><CardTitle>Top releases by linked music streams</CardTitle><CardDescription>All catalogue releases are considered for stream rankings. Only records linked to a release are ranked.</CardDescription></CardHeader><CardContent>{releaseStreams.length ? <div className="space-y-3">{releaseStreams.slice(0, 5).map((release, index) => <div key={release.id} className="flex items-center gap-3"><span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}.</span>{release.cover_art_url ? <img src={release.cover_art_url} alt="" className="h-11 w-11 rounded-lg object-cover"/> : <div className="h-11 w-11 rounded-lg bg-muted"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{release.title}</p><p className="text-xs text-muted-foreground">{release.release_type || 'Release'} · {release.release_date}</p></div><span className="text-sm font-bold tabular-nums">{fmt(release.streams)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No release-linked stream records found.</p>}</CardContent></Card>
-        <div className="rounded-2xl border border-dashed p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/> Beta readiness</div><p className="mt-2 text-sm text-muted-foreground">This is an administrator preview. TikTok UGC and server-side data aggregation still require verified sources and permissions. Label artist rankings are shown only where release-to-signed-artist links exist. Do not publish or distribute these preview cards until the account mapping and data coverage have been reviewed.</p></div>
+        <div className="rounded-2xl border border-dashed p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/> Beta readiness</div><p className="mt-2 text-sm text-muted-foreground">This is an administrator preview. TikTok UGC and server-side data aggregation still require verified sources and permissions. Label artist rankings use this label account’s reported streams only where a release is linked to a signed artist account. Do not publish or distribute these preview cards until the account mapping and data coverage have been reviewed.</p></div>
       </>}
     </main>
   );
