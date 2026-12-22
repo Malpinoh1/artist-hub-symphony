@@ -559,3 +559,101 @@ main > * > * {
     animation: none !important;
   }
 }
+
+
+/* Wrapped 2026: compact, continuously drifting release artwork that stays inside one story slide. */
+@keyframes wrapped-release-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.wrapped-release-marquee {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  flex-direction: column;
+  gap: .55rem;
+  overflow: hidden;
+  contain: layout paint;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.wrapped-release-lane {
+  width: 100%;
+  overflow: hidden;
+}
+.wrapped-release-track {
+  display: flex;
+  width: max-content;
+  align-items: flex-start;
+  gap: .65rem;
+  animation: wrapped-release-drift 42s linear infinite;
+  will-change: transform;
+}
+.wrapped-release-lane-reverse .wrapped-release-track {
+  animation-direction: reverse;
+  animation-duration: 52s;
+}
+.wrapped-release-marquee:hover .wrapped-release-track {
+  animation-play-state: paused;
+}
+.wrapped-release-item {
+  display: flex;
+  width: 64px;
+  flex: 0 0 64px;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+}
+.wrapped-release-cover {
+  display: flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: .55rem;
+  background: rgba(255,255,255,.10);
+  box-shadow: 0 5px 16px rgba(0,0,0,.18);
+}
+.wrapped-release-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wrapped-release-cover span {
+  padding: .15rem;
+  color: rgba(255,255,255,.55);
+  font-size: 8px;
+  text-align: center;
+}
+.wrapped-release-item p {
+  width: 100%;
+  overflow: hidden;
+  color: rgba(255,255,255,.78);
+  font-size: 8px;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wrapped-preview:fullscreen {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+.wrapped-preview:fullscreen::-webkit-scrollbar,
+.wrapped-preview:fullscreen *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+@media (min-width: 640px) {
+  .wrapped-release-marquee { gap: .7rem; }
+  .wrapped-release-track { gap: .85rem; }
+  .wrapped-release-item { width: 78px; flex-basis: 78px; }
+  .wrapped-release-cover { width: 62px; height: 62px; }
+  .wrapped-release-item p { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-release-track { animation: none !important; }
+}
