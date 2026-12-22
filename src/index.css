@@ -295,3 +295,267 @@ main > * > * {
     min-width: 0;
   }
 }
+
+
+/* MALPINOHdistro Wrapped story motion: GPU-friendly transforms and reduced-motion support. */
+@keyframes wrapped-slide-enter {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes wrapped-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes wrapped-wave-pulse {
+  0%, 100% { transform: scaleY(.48); opacity: .55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes wrapped-art-reveal {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.wrapped-slide-enter {
+  animation: wrapped-slide-enter 720ms cubic-bezier(.32,.72,0,1) both;
+}
+.wrapped-orbit {
+  transform-origin: center;
+  animation: wrapped-orbit 42s cubic-bezier(.4,0,.2,1) infinite;
+}
+.wrapped-wave > span {
+  transform-origin: center;
+  animation: wrapped-wave-pulse 1.35s cubic-bezier(.32,.72,0,1) infinite;
+}
+.wrapped-wave > span:nth-child(3n) { animation-delay: -420ms; }
+.wrapped-wave > span:nth-child(3n + 1) { animation-delay: -780ms; }
+.wrapped-release-grid > div {
+  animation: wrapped-art-reveal 650ms cubic-bezier(.32,.72,0,1) both;
+}
+.wrapped-release-grid > div:nth-child(2) { animation-delay: 70ms; }
+.wrapped-release-grid > div:nth-child(3) { animation-delay: 140ms; }
+.wrapped-release-grid > div:nth-child(4) { animation-delay: 210ms; }
+.wrapped-release-grid > div:nth-child(5) { animation-delay: 280ms; }
+.wrapped-release-grid > div:nth-child(6) { animation-delay: 350ms; }
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-slide-enter,
+  .wrapped-orbit,
+  .wrapped-wave > span,
+  .wrapped-release-grid > div {
+    animation: none !important;
+  }
+}
+
+
+/* Wrapped page-specific responsive layout and full-screen story treatment. */
+#root:has(.wrapped-page) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.wrapped-page,
+.wrapped-page > *,
+.wrapped-preview,
+.wrapped-preview * {
+  min-width: 0;
+}
+.wrapped-preview {
+  width: 100%;
+  max-width: 100%;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.wrapped-preview:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  overflow: auto;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.wrapped-preview:fullscreen .wrapped-slide-enter {
+  min-height: 0;
+}
+.wrapped-page button {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 640px) {
+  .wrapped-page {
+    padding-left: max(.75rem, env(safe-area-inset-left, 0px));
+    padding-right: max(.75rem, env(safe-area-inset-right, 0px));
+  }
+  .wrapped-preview {
+    border-radius: 1.1rem;
+  }
+  .wrapped-preview:fullscreen {
+    border-radius: 0;
+  }
+}
+
+
+/* Staggered number and cover-art reveals for the Wrapped experience. */
+@keyframes wrapped-number-pop {
+  0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(.88); filter: blur(8px); }
+  65% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.025); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes wrapped-cover-pop {
+  0% { opacity: 0; transform: translate3d(0, 24px, 0) rotate(-5deg) scale(.82); filter: blur(7px); }
+  70% { opacity: 1; transform: translate3d(0, -4px, 0) rotate(1deg) scale(1.035); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); filter: blur(0); }
+}
+.wrapped-number-enter {
+  display: inline-block;
+  transform-origin: left center;
+  animation: wrapped-number-pop 780ms cubic-bezier(.2,.8,.2,1) both;
+}
+.wrapped-artwork-reveal {
+  animation: wrapped-cover-pop 820ms cubic-bezier(.2,.8,.2,1) both;
+}
+.wrapped-release-grid > div:nth-child(1) .wrapped-artwork-reveal { animation-delay: 80ms; }
+.wrapped-release-grid > div:nth-child(2) .wrapped-artwork-reveal { animation-delay: 150ms; }
+.wrapped-release-grid > div:nth-child(3) .wrapped-artwork-reveal { animation-delay: 220ms; }
+.wrapped-release-grid > div:nth-child(4) .wrapped-artwork-reveal { animation-delay: 290ms; }
+.wrapped-release-grid > div:nth-child(5) .wrapped-artwork-reveal { animation-delay: 360ms; }
+.wrapped-release-grid > div:nth-child(6) .wrapped-artwork-reveal { animation-delay: 430ms; }
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-number-enter,
+  .wrapped-artwork-reveal {
+    animation: none !important;
+  }
+}
+
+
+/* Content-first responsive safeguards for every authenticated page.
+   Long titles, identifiers, tables and nested grids must never set viewport width. */
+.dashboard-page-content,
+.dashboard-page-content > *,
+.dashboard-page-content section,
+.dashboard-page-content article,
+.dashboard-page-content .card,
+.dashboard-page-content [class*="grid-cols-"],
+.dashboard-page-content [class*="flex"] {
+  min-width: 0;
+  max-width: 100%;
+}
+.dashboard-page-content {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.dashboard-page-content h1,
+.dashboard-page-content h2,
+.dashboard-page-content h3,
+.dashboard-page-content p,
+.dashboard-page-content label,
+.dashboard-page-content a,
+.dashboard-page-content button,
+.dashboard-page-content td,
+.dashboard-page-content th {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-page-content img,
+.dashboard-page-content svg,
+.dashboard-page-content canvas,
+.dashboard-page-content video {
+  max-width: 100%;
+}
+.dashboard-page-content pre,
+.dashboard-page-content code {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dashboard-page-content [data-radix-scroll-area-viewport],
+.dashboard-page-content .overflow-x-auto {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.dashboard-page-content table {
+  width: 100%;
+  max-width: 100%;
+}
+.dashboard-page-content .recharts-responsive-container {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+@media (max-width: 1023px) {
+  .dashboard-page-content :is([class~="grid-cols-2"], [class~="grid-cols-3"], [class~="grid-cols-4"], [class~="grid-cols-5"], [class~="grid-cols-6"], [class~="grid-cols-7"], [class~="grid-cols-8"], [class~="grid-cols-9"], [class~="grid-cols-10"], [class~="grid-cols-11"], [class~="grid-cols-12"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-page-content [class*="col-span-"] {
+    grid-column: span 1 / span 1;
+  }
+}
+@media (max-width: 639px) {
+  .dashboard-page-content :is([class~="grid-cols-2"], [class~="grid-cols-3"], [class~="grid-cols-4"], [class~="grid-cols-5"], [class~="grid-cols-6"], [class~="grid-cols-7"], [class~="grid-cols-8"], [class~="grid-cols-9"], [class~="grid-cols-10"], [class~="grid-cols-11"], [class~="grid-cols-12"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-page-content [class*="col-span-"] {
+    grid-column: auto;
+  }
+  .dashboard-page-content .flex-row {
+    flex-wrap: wrap;
+  }
+  .dashboard-page-content input,
+  .dashboard-page-content select,
+  .dashboard-page-content textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .dashboard-page-content [role="dialog"] {
+    width: calc(100vw - 1.5rem);
+    max-width: calc(100vw - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+  }
+}
+
+
+/* Animated MALPINOHdistro logo field behind every Wrapped story slide. */
+@keyframes wrapped-logo-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-12deg) scale(.94); opacity: .10; }
+  50% { transform: translate3d(16px, -22px, 0) rotate(4deg) scale(1.06); opacity: .19; }
+}
+.wrapped-logo-watermarks {
+  contain: paint;
+}
+.wrapped-logo-watermark {
+  position: absolute;
+  width: clamp(112px, 22vw, 230px);
+  height: auto;
+  object-fit: contain;
+  opacity: .14;
+  filter: grayscale(1) brightness(0) invert(1);
+  animation: wrapped-logo-drift 13s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-logo-watermark {
+    animation: none !important;
+    opacity: .15;
+  }
+}
+
+
+@keyframes wrapped-copy-enter {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); filter: blur(6px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+.wrapped-copy-reveal {
+  animation: wrapped-copy-enter 760ms cubic-bezier(.2,.8,.2,1) both;
+}
+.wrapped-copy-delay-1 { animation-delay: 90ms; }
+.wrapped-copy-delay-2 { animation-delay: 190ms; }
+.wrapped-copy-delay-3 { animation-delay: 330ms; }
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-copy-reveal {
+    animation: none !important;
+  }
+}

@@ -67,6 +67,7 @@ const Transactions = React.lazy(() => import("./pages/Transactions"));
 const ArtistRoyaltySplits = React.lazy(() => import("./pages/ArtistRoyaltySplits"));
 const ArtistHub = React.lazy(() => import("./pages/ArtistHub"));
 const Achievements = React.lazy(() => import("./pages/Achievements"));
+const Wrapped = React.lazy(() => import("./pages/Wrapped"));
 
 const AcceptSplit = React.lazy(() => import("./pages/AcceptSplit"));
 const PaymentCallback = React.lazy(() => import("./pages/PaymentCallback"));
@@ -194,6 +195,7 @@ const AppContent = () => {
         <Route path="/royalty-splits" element={<DashboardPage><ArtistRoyaltySplits /></DashboardPage>} />
         <Route path="/artist-hub" element={<DashboardPage><ArtistHub /></DashboardPage>} />
         <Route path="/achievements" element={<DashboardPage><Achievements /></DashboardPage>} />
+        <Route path="/wrapped" element={<AdminPage><Wrapped /></AdminPage>} />
         <Route path="/collective/center" element={<DashboardPage><CollectiveCenter /></DashboardPage>} />
 
         <Route path="/settings/payments" element={<DashboardPage><PaymentHistory /></DashboardPage>} />
