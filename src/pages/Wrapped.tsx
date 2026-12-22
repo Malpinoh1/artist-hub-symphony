@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Download, Disc3, Music2, RefreshCw, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminRole } from '@/hooks/useAdminRole';
@@ -52,7 +52,7 @@ const Wrapped: React.FC = () => {
 
   const selected = useMemo(() => accounts.find((account) => account.id === selectedId), [accounts, selectedId]);
 
-  const loadWrapped = async () => {
+  const loadWrapped = useCallback(async () => {
     if (!selected) return;
     setLoading(true);
     setError('');
@@ -75,14 +75,14 @@ const Wrapped: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selected]);
 
-  useEffect(() => { if (selected) void loadWrapped(); }, [selectedId, accounts.length]);
+  useEffect(() => { void loadWrapped(); }, [loadWrapped]);
 
   const totalStreams = streams.reduce((sum, row) => sum + Number(row.streams || 0), 0);
   const unlinkedStreamRows = streams.filter((row) => !row.release_id);
   const unlinkedStreamTotal = unlinkedStreamRows.reduce((sum, row) => sum + Number(row.streams || 0), 0);
-  const yearReleases = releases.filter((release) => release.release_date >= '2026-01-01' && release.release_date <= '2026-12-31');
+  const yearReleases = releases.filter((release) => release.status === 'Approved' && release.release_date >= '2026-01-01' && release.release_date <= '2026-12-31');
   const monthly = Array.from({ length: 12 }, (_, index) => ({
     month: new Date(2026, index, 1).toLocaleString('en', { month: 'long' }),
     streams: streams.filter((row) => row.period_month === index + 1).reduce((sum, row) => sum + Number(row.streams || 0), 0),
@@ -101,14 +101,14 @@ const Wrapped: React.FC = () => {
   const artistRankings = roster.map((artist) => ({ name: artist.artist_name, streams: releases.filter((release) => release.artist_account_id === artist.id).reduce((sum, release) => sum + streams.filter((row) => row.release_id === release.id).reduce((releaseSum, row) => releaseSum + Number(row.streams || 0), 0), 0) })).filter((artist) => artist.streams > 0).sort((a, b) => b.streams - a.streams);
   const slides = useMemo(() => [
     { eyebrow: 'YOUR YEAR IN MUSIC', title: 'WRAPPED', value: '2026', detail: selected?.name || 'MALPINOHdistro artist', kind: 'intro' },
-    { eyebrow: 'THE YEAR IN NUMBERS', title: 'MUSIC STREAMS', value: fmt(totalStreams), detail: 'Reported music streams · 2026 reports available so far', kind: 'stat' },
-    { eyebrow: 'YOUR CATALOGUE', title: 'RELEASES IN 2026', value: fmt(yearReleases.length), detail: 'Releases with a release date in 2026', kind: 'stat' },
-    { eyebrow: 'YOUR PEAK', title: 'STRONGEST MONTH', value: streams.length ? strongestMonth.month.toUpperCase() : 'NOT AVAILABLE', detail: streams.length ? `${fmt(strongestMonth.streams)} reported music streams` : 'No monthly stream records available', kind: 'stat' },
+    { eyebrow: 'THE YEAR IN NUMBERS', title: 'MUSIC STREAMS', value: fmt(totalStreams), detail: selected?.account_type === 'label' ? 'Reported streams credited to this label account · 2026 reports available so far' : 'Reported music streams · 2026 reports available so far', kind: 'stat' },
+    { eyebrow: 'YOUR CATALOGUE', title: 'APPROVED RELEASES IN 2026', value: fmt(yearReleases.length), detail: 'Approved releases with a release date in 2026', kind: 'stat' },
+    { eyebrow: 'YOUR PEAK', title: 'STRONGEST MONTH', value: totalStreams > 0 ? strongestMonth.month.toUpperCase() : 'NOT AVAILABLE', detail: totalStreams > 0 ? `${fmt(strongestMonth.streams)} reported music streams` : 'No monthly stream records available', kind: 'stat' },
     { eyebrow: 'YOUR BIGGEST RELEASE', title: releaseStreams[0]?.title || 'NO LINKED RELEASE DATA', value: releaseStreams[0] ? fmt(releaseStreams[0].streams) : '—', detail: '2026 reported streams linked to this release', kind: 'release' },
     { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Ranked only from records linked to a release', kind: 'list' },
     ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Ranked from release-linked streams for signed artist accounts only.', kind: 'list' }] : []),
     { eyebrow: 'TIKTOK UGC', title: 'UGC STREAMS', value: 'NOT AVAILABLE', detail: 'TikTok UGC data source has not yet been verified. This is separate from music streams.', kind: 'notice' },
-    { eyebrow: 'YOUR ROYALTIES', title: 'VERIFIED EARNINGS', value: earningsText.join(' · ') || 'NOT AVAILABLE', detail: 'Currencies are shown separately; no conversion is applied.', kind: 'list' },
+    { eyebrow: 'YOUR ROYALTIES', title: 'REPORTED ROYALTIES', value: earningsText.join(' · ') || 'NOT AVAILABLE', detail: 'Reported account-level royalty totals. Currencies are shown separately; no conversion is applied.', kind: 'list' },
     { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
   ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, streams.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText.join('|'), artistRankings]);
 
@@ -143,8 +143,17 @@ const Wrapped: React.FC = () => {
     ctx.font = '30px Arial';
     ctx.fillText('MALPINOHdistro Wrapped 2026', 540, 1780);
     const logo = new Image();
+    const logoReady = new Promise<boolean>((resolve) => {
+      logo.onload = () => resolve(true);
+      logo.onerror = () => resolve(false);
+    });
     logo.src = BRAND_LOGO;
-    try { await new Promise<void>((resolve) => { logo.onload = () => resolve(); logo.onerror = () => resolve(); }); ctx.drawImage(logo, 500, 80, 80, 80); } catch { /* text brand remains visible */ }
+    const logoLoaded = await logoReady;
+    if (!logoLoaded || !logo.naturalWidth) {
+      setError('The MALPINOHdistro logo could not be loaded. The share card was not downloaded so every export keeps the required logo.');
+      return;
+    }
+    ctx.drawImage(logo, 500, 80, 80, 80);
     const link = document.createElement('a');
     link.download = `malpinohdistro-wrapped-2026-slide-${slideIndex + 1}.png`;
     link.href = canvas.toDataURL('image/png');
@@ -177,10 +186,10 @@ const Wrapped: React.FC = () => {
       {selected && <>
         <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{selected.name}</h2><p className="text-sm text-muted-foreground">2026 account preview · {selected.account_type}</p></div><Badge variant="outline">Preview only</Badge></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Card><CardContent className="p-5"><Music2 className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Reported music streams</p><p className="mt-1 text-2xl font-black tabular-nums">{loading ? '—' : fmt(totalStreams)}</p></CardContent></Card>
-          <Card><CardContent className="p-5"><Disc3 className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Releases dated in 2026</p><p className="mt-1 text-2xl font-black tabular-nums">{loading ? '—' : fmt(yearReleases.length)}</p></CardContent></Card>
+          <Card><CardContent className="p-5"><Music2 className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">{selected.account_type === 'label' ? 'Streams credited to this label account' : 'Reported music streams'}</p><p className="mt-1 text-2xl font-black tabular-nums">{loading ? '—' : fmt(totalStreams)}</p></CardContent></Card>
+          <Card><CardContent className="p-5"><Disc3 className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Approved releases dated in 2026</p><p className="mt-1 text-2xl font-black tabular-nums">{loading ? '—' : fmt(yearReleases.length)}</p></CardContent></Card>
           <Card><CardContent className="p-5"><Users className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">{selected.account_type === 'label' ? 'Signed artist accounts' : 'Tracks across releases'}</p><p className="mt-1 text-2xl font-black tabular-nums">{loading ? '—' : selected.account_type === 'label' ? fmt(signedCount) : fmt(yearReleases.reduce((sum, item) => sum + Number(item.total_tracks || 0), 0))}</p></CardContent></Card>
-          <Card><CardContent className="p-5"><Sparkles className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Strongest reported month</p><p className="mt-1 text-2xl font-black">{loading || !streams.length ? '—' : strongestMonth.month}</p><p className="text-xs text-muted-foreground">{loading || !streams.length ? 'No monthly data' : fmt(strongestMonth.streams) + ' streams'}</p></CardContent></Card>
+          <Card><CardContent className="p-5"><Sparkles className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Strongest reported month</p><p className="mt-1 text-2xl font-black">{loading || totalStreams <= 0 ? '—' : strongestMonth.month}</p><p className="text-xs text-muted-foreground">{loading || totalStreams <= 0 ? 'No monthly data' : fmt(strongestMonth.streams) + ' streams'}</p></CardContent></Card>
         </div>
 
         <Card className="overflow-hidden border-0 bg-[#100d20] text-white shadow-xl" onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0]?.clientX - touchStartX.current; touchStartX.current = null; if (delta < -45) setSlideIndex((value) => (value + 1) % slides.length); if (delta > 45) setSlideIndex((value) => Math.max(0, value - 1)); }}>
@@ -196,7 +205,7 @@ const Wrapped: React.FC = () => {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card><CardHeader><CardTitle>Stream data coverage</CardTitle><CardDescription>Music streams are based on processed monthly royalty reports.</CardDescription></CardHeader><CardContent className="space-y-3"><div className="rounded-xl border p-4"><p className="text-sm font-semibold">Music streams</p><p className="text-2xl font-black">{fmt(totalStreams)}</p><p className="text-xs text-muted-foreground">Reported totals · available 2026 monthly reports</p></div><div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"><p className="text-sm font-semibold text-amber-700 dark:text-amber-300">TikTok UGC streams</p><p className="mt-1 text-sm text-muted-foreground">UGC source not yet verified. It is intentionally shown separately and no figure is estimated.</p></div><div className="rounded-xl border p-4"><p className="text-sm font-semibold">Stream records not linked to a release</p><p className="text-xl font-bold">{fmt(unlinkedStreamTotal)}</p><p className="text-xs text-muted-foreground">{fmt(unlinkedStreamRows.length)} monthly records are not included in release rankings.</p></div><p className="text-xs text-muted-foreground">No DSP/platform ranking is shown. Music streams and TikTok UGC are never combined.</p></CardContent></Card>
-          <Card><CardHeader><CardTitle>Verified earnings by currency</CardTitle><CardDescription>Currency totals are kept separate; no conversion is applied.</CardDescription></CardHeader><CardContent>{Object.keys(earningsByCurrency).length ? <div className="space-y-3">{Object.entries(earningsByCurrency).map(([currency, amount]) => <div key={currency} className="flex items-center justify-between border-b pb-2 text-sm"><span className="font-medium">{currency}</span><span className="font-bold tabular-nums">{amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No verified 2026 earnings found for this account.</p>}</CardContent></Card>
+          <Card><CardHeader><CardTitle>Verified earnings by currency</CardTitle><CardDescription>Currency totals are kept separate; no conversion is applied.</CardDescription></CardHeader><CardContent>{Object.keys(earningsByCurrency).length ? <div className="space-y-3">{Object.entries(earningsByCurrency).map(([currency, amount]) => <div key={currency} className="flex items-center justify-between border-b pb-2 text-sm"><span className="font-medium">{currency}</span><span className="font-bold tabular-nums">{amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No reported 2026 royalty earnings found for this account.</p>}</CardContent></Card>
         </div>
 
         <Card><CardHeader><CardTitle>Top releases by linked music streams</CardTitle><CardDescription>All catalogue releases are considered for stream rankings. Only records linked to a release are ranked.</CardDescription></CardHeader><CardContent>{releaseStreams.length ? <div className="space-y-3">{releaseStreams.slice(0, 5).map((release, index) => <div key={release.id} className="flex items-center gap-3"><span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}.</span>{release.cover_art_url ? <img src={release.cover_art_url} alt="" className="h-11 w-11 rounded-lg object-cover"/> : <div className="h-11 w-11 rounded-lg bg-muted"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{release.title}</p><p className="text-xs text-muted-foreground">{release.release_type || 'Release'} · {release.release_date}</p></div><span className="text-sm font-bold tabular-nums">{fmt(release.streams)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No release-linked stream records found.</p>}</CardContent></Card>
