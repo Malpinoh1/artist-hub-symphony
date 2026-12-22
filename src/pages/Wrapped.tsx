@@ -133,6 +133,17 @@ const Wrapped: React.FC = () => {
     ctx.fillStyle=accent; ctx.font='900 116px system-ui,sans-serif';
     const value=String(slide.value); const valueLines=value.length>22?(value.match(/.{1,18}(?:\\s|$)/g)||[value.slice(0,22)]).slice(0,5):[value];
     valueLines.forEach((line,index)=>ctx.fillText(line.trim(),82,Math.max(790,titleY+210)+index*142,920));
+    if (slide.kind === 'releases') {
+      ctx.fillStyle='rgba(255,255,255,.72)'; ctx.font='700 22px system-ui,sans-serif'; ctx.fillText('YOUR RELEASE ARTWORK',82,1230);
+      const artworks = yearReleases.filter((release) => release.cover_art_url).slice(0,5);
+      for (let index=0; index<artworks.length; index++) {
+        const cover = new Image(); cover.crossOrigin='anonymous'; cover.src=artworks[index].cover_art_url as string;
+        try {
+          await new Promise<void>((resolve,reject)=>{cover.onload=()=>resolve();cover.onerror=()=>reject();});
+          ctx.drawImage(cover,82+index*184,1260,160,160);
+        } catch { ctx.fillStyle='rgba(255,255,255,.12)'; ctx.fillRect(82+index*184,1260,160,160); }
+      }
+    }
     for(let i=0;i<32;i++){const h=35+Math.abs(Math.sin(i*.72+slideIndex)*Math.cos(i*.19))*185;ctx.fillStyle=i%3===0?accent:'rgba(255,255,255,.34)';ctx.fillRect(82+i*29,1510-h/2,12,h);}
     ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='32px system-ui,sans-serif';
     const detail=String(slide.detail||''); const detailLines=(detail.match(/.{1,48}(?:\\s|$)/g)||[detail]).slice(0,3);
