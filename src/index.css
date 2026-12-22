@@ -426,3 +426,93 @@ main > * > * {
     animation: none !important;
   }
 }
+
+
+/* Content-first responsive safeguards for every authenticated page.
+   Long titles, identifiers, tables and nested grids must never set viewport width. */
+.dashboard-page-content,
+.dashboard-page-content > *,
+.dashboard-page-content section,
+.dashboard-page-content article,
+.dashboard-page-content .card,
+.dashboard-page-content [class*="grid-cols-"],
+.dashboard-page-content [class*="flex"] {
+  min-width: 0;
+  max-width: 100%;
+}
+.dashboard-page-content {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.dashboard-page-content h1,
+.dashboard-page-content h2,
+.dashboard-page-content h3,
+.dashboard-page-content p,
+.dashboard-page-content label,
+.dashboard-page-content a,
+.dashboard-page-content button,
+.dashboard-page-content td,
+.dashboard-page-content th {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-page-content img,
+.dashboard-page-content svg,
+.dashboard-page-content canvas,
+.dashboard-page-content video {
+  max-width: 100%;
+}
+.dashboard-page-content pre,
+.dashboard-page-content code {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dashboard-page-content [data-radix-scroll-area-viewport],
+.dashboard-page-content .overflow-x-auto {
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.dashboard-page-content table {
+  width: 100%;
+  max-width: 100%;
+}
+.dashboard-page-content .recharts-responsive-container {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+@media (max-width: 1023px) {
+  .dashboard-page-content [class*="grid-cols-"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-page-content [class*="col-span-"] {
+    grid-column: span 1 / span 1;
+  }
+}
+@media (max-width: 639px) {
+  .dashboard-page-content [class*="grid-cols-"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-page-content [class*="col-span-"] {
+    grid-column: auto;
+  }
+  .dashboard-page-content .flex-row {
+    flex-wrap: wrap;
+  }
+  .dashboard-page-content input,
+  .dashboard-page-content select,
+  .dashboard-page-content textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .dashboard-page-content [role="dialog"] {
+    width: calc(100vw - 1.5rem);
+    max-width: calc(100vw - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+  }
+}
