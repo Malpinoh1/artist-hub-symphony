@@ -34,6 +34,7 @@ const sidebarNav = [
   { name: 'Royalty Splits', href: '/royalty-splits', icon: GitBranch },
   { name: 'Artist Hub', href: '/artist-hub', icon: BadgeCheck },
   { name: 'Achievements', href: '/achievements', icon: Trophy },
+  { name: 'Wrapped', href: '/wrapped', icon: Clapperboard },
   { name: 'Collective', href: '/collective/center', icon: Sparkles },
   { name: 'AI Support', href: '/ai-support', icon: Sparkles },
   { name: 'Billing', href: '/billing', icon: CreditCard },
@@ -44,6 +45,7 @@ const sidebarNav = [
 // Staff roles (finance/distribution managers) only see the admin panel
 const staffNav = [
   { name: 'Admin Panel', href: '/admin', icon: LayoutDashboard },
+  { name: 'Wrapped', href: '/wrapped', icon: Clapperboard },
 ];
 
 interface DashboardLayoutProps {
@@ -98,7 +100,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
   // finance_manager / distribution_manager without full admin → admin panel only
   const staffOnly = hasAnyAdminRole && !isFullAdmin;
-  const nav = staffOnly ? staffNav : isFullAdmin ? [...sidebarNav, { name: 'Admin Panel', href: '/admin', icon: LayoutDashboard }, { name: 'Wrapped', href: '/wrapped', icon: Clapperboard }] : hasAnyAdminRole ? [...sidebarNav, { name: 'Admin Panel', href: '/admin', icon: LayoutDashboard }] : sidebarNav;
+  const nav = staffOnly ? staffNav : isFullAdmin ? [...sidebarNav, { name: 'Admin Panel', href: '/admin', icon: LayoutDashboard }] : hasAnyAdminRole ? [...sidebarNav, { name: 'Admin Panel', href: '/admin', icon: LayoutDashboard }] : sidebarNav;
 
   useEffect(() => {
     if (user) {
