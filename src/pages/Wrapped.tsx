@@ -22,6 +22,27 @@ const WrappedBrand = ({ dark = false }: { dark?: boolean }) => (
   </div>
 );
 
+const AnimatedNumber = ({ value, className = '' }: { value: string; className?: string }) => {
+  const numeric = /^\d[\d,]*$/.test(value.trim()) ? Number(value.replace(/,/g, '')) : null;
+  const [display, setDisplay] = useState(numeric === null ? value : '0');
+  useEffect(() => {
+    if (numeric === null) { setDisplay(value); return; }
+    let frame = 0;
+    let start = 0;
+    const duration = 1150;
+    const tick = (now: number) => {
+      if (!start) start = now;
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      setDisplay(new Intl.NumberFormat().format(Math.round(numeric * eased)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [numeric, value]);
+  return <span className={className}>{display}</span>;
+};
+
 const Wrapped: React.FC = () => {
   const { isAdmin, loading: roleLoading } = useAdminRole();
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -307,10 +328,10 @@ const Wrapped: React.FC = () => {
                 <div className="flex items-center justify-between gap-3"><WrappedBrand dark/><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-white/75">2026 / THE RECAP</span></div>
                 <p className="mt-8 text-[10px] font-bold uppercase tracking-[.24em] text-white/65 sm:mt-12 sm:text-xs sm:tracking-[.32em]">{slides[slideIndex].eyebrow}</p>
                 <h3 className="mt-3 max-w-3xl break-words text-[clamp(2rem,7.2vw,5.5rem)] font-black uppercase leading-[.98] tracking-[-.045em] sm:mt-4">{slides[slideIndex].title}</h3>
-                <p className="mt-7 max-w-full break-words text-[clamp(2.5rem,10vw,7rem)] font-black leading-[.98] tracking-[-.055em] text-white sm:mt-10">{slides[slideIndex].value}</p>
+                <p className="wrapped-number-enter mt-7 max-w-full break-words text-[clamp(2.5rem,10vw,7rem)] font-black leading-[.98] tracking-[-.055em] text-white sm:mt-10"><AnimatedNumber key={slideIndex} value={slides[slideIndex].value}/></p>
                 <p className="mt-4 max-w-xl break-words text-sm leading-relaxed text-white/75 sm:mt-6 sm:text-base">{slides[slideIndex].detail}</p>
                 {slides[slideIndex].kind === 'releases' && <div className="wrapped-release-grid mt-6 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:mt-8 sm:grid-cols-4 lg:grid-cols-6">{yearReleases.slice(0, 6).map((release) => <div key={release.id} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-xl border border-white/20 bg-white/10 shadow-lg">{release.cover_art_url ? <img src={release.cover_art_url} alt={release.title + ' cover artwork'} className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-110" /> : <div className="flex h-full items-center justify-center text-xs text-white/60">No artwork</div>}</div><p className="mt-2 truncate text-xs font-semibold text-white/85">{release.title}</p></div>)}</div>}
-                {slides[slideIndex].kind === 'summary' && <div className="mt-8 grid max-w-xl grid-cols-2 gap-3"><div className="rounded-xl border border-white/15 bg-white/10 p-4"><p className="text-[10px] font-bold tracking-widest text-white/60">APPROVED RELEASES</p><p className="mt-1 text-3xl font-black">{fmt(yearReleases.length)}</p></div><div className="rounded-xl border border-white/15 bg-white/10 p-4"><p className="text-[10px] font-bold tracking-widest text-white/60">STRONGEST MONTH</p><p className="mt-1 text-2xl font-black">{totalStreams > 0 ? strongestMonth.month : '—'}</p></div></div>}
+                {slides[slideIndex].kind === 'summary' && <div className="mt-8 grid max-w-xl grid-cols-2 gap-3"><div className="rounded-xl border border-white/15 bg-white/10 p-4"><p className="text-[10px] font-bold tracking-widest text-white/60">APPROVED RELEASES</p><p className="mt-1 text-3xl font-black wrapped-number-enter"><AnimatedNumber key={`release-count-${slideIndex}`} value={fmt(yearReleases.length)}/></p></div><div className="rounded-xl border border-white/15 bg-white/10 p-4"><p className="text-[10px] font-bold tracking-widest text-white/60">STRONGEST MONTH</p><p className="mt-1 text-2xl font-black wrapped-number-enter">{totalStreams > 0 ? strongestMonth.month : '—'}</p></div></div>}
               </div>
               <div className="relative z-10 mt-8 flex flex-col gap-4 border-t border-white/10 pt-4 sm:mt-12 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:border-0 sm:pt-0">
                 <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-white/45">MALPINOHdistro</p><p className="mt-1 text-xs text-white/70">Your sound. Your year. Your story.</p></div>
@@ -323,7 +344,7 @@ const Wrapped: React.FC = () => {
 
         <Card className="overflow-hidden border-0 bg-[#0b1020] text-white shadow-xl">
           <CardContent className="grid min-w-0 gap-5 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:p-7">
-            <div><p className="text-xs font-bold uppercase tracking-[.24em] text-fuchsia-200">Your shareable recap</p><h3 className="mt-2 text-2xl font-black sm:text-3xl">{selected.name}, this was your 2026.</h3><p className="mt-2 max-w-2xl text-sm text-white/70">{shareSummary}</p><div className="mt-4 flex flex-wrap gap-2">{yearReleases.filter((release) => release.cover_art_url).slice(0, 5).map((release) => <img key={release.id} src={release.cover_art_url as string} alt={release.title + ' artwork'} className="h-14 w-14 rounded-lg object-cover ring-1 ring-white/20 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 hover:scale-105" />)}</div></div>
+            <div><p className="text-xs font-bold uppercase tracking-[.24em] text-fuchsia-200">Your shareable recap</p><h3 className="mt-2 text-2xl font-black sm:text-3xl">{selected.name}, this was your 2026.</h3><p className="mt-2 max-w-2xl text-sm text-white/70">{shareSummary}</p><div className="mt-4 flex flex-wrap gap-2">{yearReleases.filter((release) => release.cover_art_url).slice(0, 5).map((release) => <img key={release.id} src={release.cover_art_url as string} alt={release.title + ' artwork'} className="wrapped-artwork-reveal h-14 w-14 rounded-lg object-cover ring-1 ring-white/20 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 hover:scale-105" />)}</div></div>
             <div className="grid grid-cols-2 gap-2 sm:min-w-44 sm:grid-cols-1"><Button onClick={() => void shareSummaryCard()} className="min-h-11 w-full">Share summary</Button><Button variant="secondary" onClick={() => void downloadSummaryCard()} className="min-h-11 w-full"><Download className="mr-2 h-4 w-4"/>Download PNG</Button></div>
           </CardContent>
         </Card>
@@ -333,7 +354,7 @@ const Wrapped: React.FC = () => {
           
         </div>
 
-        <Card><CardHeader><CardTitle>Top releases by linked music streams</CardTitle><CardDescription>All catalogue releases are considered for stream rankings. Only records linked to a release are ranked.</CardDescription></CardHeader><CardContent>{releaseStreams.length ? <div className="space-y-3">{releaseStreams.slice(0, 5).map((release, index) => <div key={release.id} className="flex items-center gap-3"><span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}.</span>{release.cover_art_url ? <img src={release.cover_art_url} alt="" className="h-11 w-11 rounded-lg object-cover"/> : <div className="h-11 w-11 rounded-lg bg-muted"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{release.title}</p><p className="text-xs text-muted-foreground">{release.release_type || 'Release'} · {release.release_date}</p></div><span className="text-sm font-bold tabular-nums">{fmt(release.streams)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No release-linked stream records found.</p>}</CardContent></Card>
+        <Card><CardHeader><CardTitle>Top releases by linked music streams</CardTitle><CardDescription>All catalogue releases are considered for stream rankings. Only records linked to a release are ranked.</CardDescription></CardHeader><CardContent>{releaseStreams.length ? <div className="space-y-3">{releaseStreams.slice(0, 5).map((release, index) => <div key={release.id} className="flex items-center gap-3"><span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}.</span>{release.cover_art_url ? <img src={release.cover_art_url} alt="" className="wrapped-artwork-reveal h-11 w-11 rounded-lg object-cover"/> : <div className="h-11 w-11 rounded-lg bg-muted"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{release.title}</p><p className="text-xs text-muted-foreground">{release.release_type || 'Release'} · {release.release_date}</p></div><span className="text-sm font-bold tabular-nums">{fmt(release.streams)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No release-linked stream records found.</p>}</CardContent></Card>
         <div className="rounded-2xl border border-dashed p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/> Beta readiness</div><p className="mt-2 text-sm text-muted-foreground">Preview data reflects currently available 2026 reports. Artwork appears when a release has a cover image. Share cards are generated in your browser.</p></div>
       </>}
     </main>
