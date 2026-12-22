@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, Download, Disc3, Music2, RefreshCw, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Download, Disc3, Maximize2, Minimize2, Music2, RefreshCw, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminRole } from '@/hooks/useAdminRole';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +11,6 @@ type Account = { id: string; name: string; account_type: string };
 type Release = { id: string; artist_id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null; artist_account_id: string | null };
 type ArtistAccount = { id: string; artist_name: string; signing_status: string };
 type StreamRow = { streams: number | null; release_id: string | null; period_month: number; period_year: number };
-type EarningsRow = { currency: string; total_earnings: number | null };
 
 const BRAND_LOGO = '/lovable-uploads/e567dcac-3939-45da-9177-42729283dcd9.png';
 const fmt = (value: number) => new Intl.NumberFormat().format(Math.round(value || 0));
@@ -29,13 +28,14 @@ const Wrapped: React.FC = () => {
   const [selectedId, setSelectedId] = useState('');
   const [releases, setReleases] = useState<Release[]>([]);
   const [streams, setStreams] = useState<StreamRow[]>([]);
-  const [earnings, setEarnings] = useState<EarningsRow[]>([]);
   const [signedCount, setSignedCount] = useState(0);
   const [roster, setRoster] = useState<ArtistAccount[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const previewRef = useRef<HTMLDivElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     if (roleLoading || !isAdmin) return;
@@ -59,14 +59,12 @@ const Wrapped: React.FC = () => {
     try {
       const { data, error: previewError } = await supabase.rpc('get_wrapped_2026_admin_preview', { p_artist_id: selected.id });
       if (previewError) throw previewError;
-      const payload = (data || {}) as { releases?: Release[]; streams?: StreamRow[]; earnings?: EarningsRow[]; roster?: ArtistAccount[] };
+      const payload = (data || {}) as { releases?: Release[]; streams?: StreamRow[]; roster?: ArtistAccount[] };
       const releaseRows = payload.releases || [];
       const streamRows = payload.streams || [];
-      const earningRows = payload.earnings || [];
       const rosterRows = payload.roster || [];
       setReleases(releaseRows);
       setStreams(streamRows);
-      setEarnings(earningRows);
       setRoster(selected.account_type === 'label' ? rosterRows : []);
       setSignedCount(selected.account_type === 'label' ? rosterRows.length : 0);
       setSlideIndex(0);
@@ -92,15 +90,6 @@ const Wrapped: React.FC = () => {
     ...release,
     streams: streams.filter((row) => row.release_id === release.id).reduce((sum, row) => sum + Number(row.streams || 0), 0),
   })).filter((release) => release.streams > 0).sort((a, b) => b.streams - a.streams);
-  const earningsByCurrency = useMemo(() => earnings.reduce<Record<string, number>>((result, row) => {
-    const currency = row.currency || 'Unspecified';
-    result[currency] = (result[currency] || 0) + Number(row.total_earnings || 0);
-    return result;
-  }, {}), [earnings]);
-  const earningsText = useMemo(
-    () => Object.entries(earningsByCurrency).map(([currency, amount]) => currency + ' ' + amount.toLocaleString(undefined, { maximumFractionDigits: 2 })),
-    [earningsByCurrency],
-  );
   const artistRankings = roster.map((artist) => ({ name: artist.artist_name, streams: releases.filter((release) => release.artist_account_id === artist.id).reduce((sum, release) => sum + streams.filter((row) => row.release_id === release.id).reduce((releaseSum, row) => releaseSum + Number(row.streams || 0), 0), 0) })).filter((artist) => artist.streams > 0).sort((a, b) => b.streams - a.streams);
   const slides = useMemo(() => [
     { eyebrow: 'YOUR YEAR IN MUSIC', title: 'WRAPPED', value: '2026', detail: selected?.name || 'MALPINOHdistro artist', kind: 'intro' },
@@ -111,9 +100,8 @@ const Wrapped: React.FC = () => {
     { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Includes collaborative releases when this account is credited in the monthly stream report.', kind: 'list' },
     ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Based on this label account’s reported streams for releases linked to signed artist accounts.', kind: 'list' }] : []),
     { eyebrow: 'TIKTOK UGC', title: 'UGC STREAMS', value: 'NOT AVAILABLE', detail: 'TikTok UGC data source has not yet been verified. This is separate from music streams.', kind: 'notice' },
-    { eyebrow: 'YOUR ROYALTIES', title: 'REPORTED ROYALTIES', value: earningsText.join(' · ') || 'NOT AVAILABLE', detail: 'Reported account-level royalty totals. Currencies are shown separately; no conversion is applied.', kind: 'list' },
     { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
-  ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText, artistRankings]);
+  ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, strongestMonth.month, strongestMonth.streams, releaseStreams, artistRankings]);
 
   const downloadShareCard = async () => {
     const canvas = document.createElement('canvas');
@@ -163,11 +151,28 @@ const Wrapped: React.FC = () => {
     link.click();
   };
 
+  const toggleFullscreen = async () => {
+    const target = previewRef.current;
+    if (!target) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await target.requestFullscreen();
+    } catch {
+      setError('Full-screen mode is not available in this browser. You can still expand the preview using your browser controls.');
+    }
+  };
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === previewRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
   if (roleLoading) return <div className="p-8 text-sm text-muted-foreground">Checking administrator access…</div>;
   if (!isAdmin) return <div className="p-8"><Card><CardContent className="p-6">MALPINOHdistro Wrapped beta is restricted to full administrators.</CardContent></Card></div>;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-3 py-5 pb-24 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-none space-y-6 px-0 py-3 pb-24 sm:px-3 sm:py-5 lg:px-4">
       <section className="relative overflow-hidden rounded-3xl bg-[#100d20] p-6 text-white sm:p-9">
         <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-fuchsia-600/30 blur-3xl" />
         <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl" />
@@ -195,12 +200,12 @@ const Wrapped: React.FC = () => {
           <Card><CardContent className="p-5"><Sparkles className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Strongest reported month</p><p className="mt-1 text-2xl font-black">{loading || totalStreams <= 0 ? '—' : strongestMonth.month}</p><p className="text-xs text-muted-foreground">{loading || totalStreams <= 0 ? 'No monthly data' : fmt(strongestMonth.streams) + ' streams'}</p></CardContent></Card>
         </div>
 
-        <Card className="overflow-hidden border-0 bg-[#100d20] text-white shadow-xl" onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0]?.clientX - touchStartX.current; touchStartX.current = null; if (delta < -45) setSlideIndex((value) => (value + 1) % slides.length); if (delta > 45) setSlideIndex((value) => Math.max(0, value - 1)); }}>
+        <Card ref={previewRef} className={`overflow-hidden border-0 bg-[#100d20] text-white shadow-xl ${isFullscreen ? "h-[100dvh] w-screen max-w-none rounded-none" : "w-full"}`} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0]?.clientX - touchStartX.current; touchStartX.current = null; if (delta < -45) setSlideIndex((value) => (value + 1) % slides.length); if (delta > 45) setSlideIndex((value) => Math.max(0, value - 1)); }}>
           <CardContent className="p-0">
             <div className="flex gap-1 px-4 pt-4">{slides.map((slide, index) => <div key={slide.title + index} className={`h-1.5 flex-1 rounded-full ${index <= slideIndex ? 'bg-fuchsia-300' : 'bg-white/20'}`}/>)}</div>
-            <div className="flex min-h-[420px] flex-col justify-between p-7 sm:min-h-[500px] sm:p-12">
+            <div className={`flex flex-col justify-between p-7 sm:p-12 ${isFullscreen ? "h-[calc(100dvh-1.5rem)] min-h-0" : "min-h-[70svh] sm:min-h-[72svh]"}`}>
               <div><WrappedBrand dark/><p className="mt-12 text-xs font-bold tracking-[.25em] text-fuchsia-200">{slides[slideIndex].eyebrow}</p><h3 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">{slides[slideIndex].title}</h3><p className="mt-8 break-words text-4xl font-black leading-tight text-fuchsia-200 sm:text-6xl">{slides[slideIndex].value}</p><p className="mt-5 max-w-2xl text-sm text-white/70 sm:text-base">{slides[slideIndex].detail}</p></div>
-              <div className="mt-12 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-white/50">MALPINOHdistro Wrapped · 2026</span><div className="flex gap-2"><Button variant="secondary" size="sm" onClick={downloadShareCard}><Download className="mr-2 h-4 w-4"/>Save slide</Button><Button variant="outline" size="icon" className="border-white/20 bg-white/10 text-white hover:bg-white/20" disabled={slideIndex === 0} onClick={() => setSlideIndex((value) => Math.max(0, value - 1))}><ArrowLeft className="h-4 w-4"/></Button><Button size="icon" onClick={() => setSlideIndex((value) => (value + 1) % slides.length)}><ArrowRight className="h-4 w-4"/></Button></div></div>
+              <div className="mt-12 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-white/50">MALPINOHdistro Wrapped · 2026</span><div className="flex flex-wrap gap-2"><Button variant="secondary" size="sm" onClick={toggleFullscreen}>{isFullscreen ? <Minimize2 className="mr-2 h-4 w-4"/> : <Maximize2 className="mr-2 h-4 w-4"/>}{isFullscreen ? "Exit full screen" : "Full screen"}</Button><Button variant="secondary" size="sm" onClick={downloadShareCard}><Download className="mr-2 h-4 w-4"/>Save slide</Button><Button variant="outline" size="icon" className="border-white/20 bg-white/10 text-white hover:bg-white/20" disabled={slideIndex === 0} onClick={() => setSlideIndex((value) => Math.max(0, value - 1))}><ArrowLeft className="h-4 w-4"/></Button><Button size="icon" onClick={() => setSlideIndex((value) => (value + 1) % slides.length)}><ArrowRight className="h-4 w-4"/></Button></div></div>
             </div>
           </CardContent>
         </Card>
@@ -208,7 +213,7 @@ const Wrapped: React.FC = () => {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card><CardHeader><CardTitle>Stream data coverage</CardTitle><CardDescription>Music streams are based on processed monthly royalty reports.</CardDescription></CardHeader><CardContent className="space-y-3"><div className="rounded-xl border p-4"><p className="text-sm font-semibold">Music streams</p><p className="text-2xl font-black">{fmt(totalStreams)}</p><p className="text-xs text-muted-foreground">Reported totals · available 2026 monthly reports</p></div><div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"><p className="text-sm font-semibold text-amber-700 dark:text-amber-300">TikTok UGC streams</p><p className="mt-1 text-sm text-muted-foreground">UGC source not yet verified. It is intentionally shown separately and no figure is estimated.</p></div><div className="rounded-xl border p-4"><p className="text-sm font-semibold">Stream records not linked to a release</p><p className="text-xl font-bold">{fmt(unlinkedStreamTotal)}</p><p className="text-xs text-muted-foreground">{fmt(unlinkedStreamRows.length)} monthly records are not included in release rankings.</p></div><p className="text-xs text-muted-foreground">No DSP/platform ranking is shown. Music streams and TikTok UGC are never combined.</p></CardContent></Card>
-          <Card><CardHeader><CardTitle>Verified earnings by currency</CardTitle><CardDescription>Currency totals are kept separate; no conversion is applied.</CardDescription></CardHeader><CardContent>{Object.keys(earningsByCurrency).length ? <div className="space-y-3">{Object.entries(earningsByCurrency).map(([currency, amount]) => <div key={currency} className="flex items-center justify-between border-b pb-2 text-sm"><span className="font-medium">{currency}</span><span className="font-bold tabular-nums">{amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No reported 2026 royalty earnings found for this account.</p>}</CardContent></Card>
+          
         </div>
 
         <Card><CardHeader><CardTitle>Top releases by linked music streams</CardTitle><CardDescription>All catalogue releases are considered for stream rankings. Only records linked to a release are ranked.</CardDescription></CardHeader><CardContent>{releaseStreams.length ? <div className="space-y-3">{releaseStreams.slice(0, 5).map((release, index) => <div key={release.id} className="flex items-center gap-3"><span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}.</span>{release.cover_art_url ? <img src={release.cover_art_url} alt="" className="h-11 w-11 rounded-lg object-cover"/> : <div className="h-11 w-11 rounded-lg bg-muted"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{release.title}</p><p className="text-xs text-muted-foreground">{release.release_type || 'Release'} · {release.release_date}</p></div><span className="text-sm font-bold tabular-nums">{fmt(release.streams)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No release-linked stream records found.</p>}</CardContent></Card>
