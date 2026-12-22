@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 
 type Account = { id: string; name: string; account_type: string };
-type Release = { id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string };
+type Release = { id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null };
 type StreamRow = { streams: number | null; release_id: string | null; period_month: number; period_year: number };
 type EarningsRow = { currency: string; total_earnings: number | null };
 
@@ -54,7 +54,7 @@ const Wrapped: React.FC = () => {
     setError('');
     try {
       const [releaseResult, streamResult, earningResult] = await Promise.all([
-        supabase.from('releases').select('id,title,release_date,release_type,cover_art_url,status').eq('artist_id', selected.id).gte('release_date', '2026-01-01').lte('release_date', '2026-12-31').order('release_date', { ascending: true }),
+        supabase.from('releases').select('id,title,release_date,release_type,cover_art_url,status,total_tracks').eq('artist_id', selected.id).gte('release_date', '2026-01-01').lte('release_date', '2026-12-31').order('release_date', { ascending: true }),
         supabase.from('monthly_stream_stats').select('streams,release_id,period_month,period_year').eq('artist_id', selected.id).eq('period_year', 2026),
         supabase.from('monthly_artist_earnings').select('currency,total_earnings').eq('artist_id', selected.id).eq('period_year', 2026),
       ]);
