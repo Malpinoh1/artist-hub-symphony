@@ -366,16 +366,26 @@ main > * > * {
   touch-action: pan-y;
   overscroll-behavior: contain;
 }
-.wrapped-preview:fullscreen {
+.wrapped-preview:fullscreen,
+.wrapped-preview.fixed {
   width: 100vw;
   height: 100dvh;
   max-width: none;
-  overflow: auto;
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   border-radius: 0;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-.wrapped-preview:fullscreen .wrapped-slide-enter {
+.wrapped-preview:fullscreen::-webkit-scrollbar,
+.wrapped-preview.fixed::-webkit-scrollbar {
+  display: none;
+}
+.wrapped-preview:fullscreen .wrapped-slide-enter,
+.wrapped-preview.fixed .wrapped-slide-enter {
+  height: calc(100dvh - 4.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   min-height: 0;
 }
 .wrapped-page button {
