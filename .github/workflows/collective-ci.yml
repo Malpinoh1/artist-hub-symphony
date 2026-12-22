@@ -24,6 +24,12 @@ jobs:
         run: npm ci
       - name: Build production bundle
         run: npm run build
+      - name: Lint Wrapped route and dashboard integration
+        run: >-
+          npx eslint
+          src/pages/Wrapped.tsx
+          src/components/DashboardLayout.tsx
+          src/App.tsx
       - name: Lint Collective files changed by this work
         run: >-
           npx eslint
