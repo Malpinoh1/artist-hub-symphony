@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 
 type Account = { id: string; name: string; account_type: string };
-type Release = { id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null };
+type Release = { id: string; title: string; release_date: string; release_type: string | null; cover_art_url: string | null; status: string; total_tracks: number | null; artist_account_id: string | null };\ntype ArtistAccount = { id: string; artist_name: string; signing_status: string };
 type StreamRow = { streams: number | null; release_id: string | null; period_month: number; period_year: number };
 type EarningsRow = { currency: string; total_earnings: number | null };
 
@@ -29,7 +29,7 @@ const Wrapped: React.FC = () => {
   const [releases, setReleases] = useState<Release[]>([]);
   const [streams, setStreams] = useState<StreamRow[]>([]);
   const [earnings, setEarnings] = useState<EarningsRow[]>([]);
-  const [signedCount, setSignedCount] = useState(0);
+  const [signedCount, setSignedCount] = useState(0);\n  const [roster, setRoster] = useState<ArtistAccount[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
@@ -55,7 +55,7 @@ const Wrapped: React.FC = () => {
     setError('');
     try {
       const [releaseResult, streamResult, earningResult] = await Promise.all([
-        supabase.from('releases').select('id,title,release_date,release_type,cover_art_url,status,total_tracks').eq('artist_id', selected.id).order('release_date', { ascending: true }),
+        supabase.from('releases').select('id,title,release_date,release_type,cover_art_url,status,total_tracks,artist_account_id').eq('artist_id', selected.id).order('release_date', { ascending: true }),
         supabase.from('monthly_stream_stats').select('streams,release_id,period_month,period_year').eq('artist_id', selected.id).eq('period_year', 2026),
         supabase.from('monthly_artist_earnings').select('currency,total_earnings').eq('artist_id', selected.id).eq('period_year', 2026),
       ]);
@@ -96,18 +96,18 @@ const Wrapped: React.FC = () => {
     result[currency] = (result[currency] || 0) + Number(row.total_earnings || 0);
     return result;
   }, {});
-  const earningsText = Object.entries(earningsByCurrency).map(([currency, amount]) => `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`);
+  const earningsText = Object.entries(earningsByCurrency).map(([currency, amount]) => `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`);\n  const artistRankings = roster.map((artist) => ({ name: artist.artist_name, streams: releases.filter((release) => release.artist_account_id === artist.id).reduce((sum, release) => sum + streams.filter((row) => row.release_id === release.id).reduce((releaseSum, row) => releaseSum + Number(row.streams || 0), 0), 0) })).filter((artist) => artist.streams > 0).sort((a, b) => b.streams - a.streams);
   const slides = useMemo(() => [
     { eyebrow: 'YOUR YEAR IN MUSIC', title: 'WRAPPED', value: '2026', detail: selected?.name || 'MALPINOHdistro artist', kind: 'intro' },
     { eyebrow: 'THE YEAR IN NUMBERS', title: 'MUSIC STREAMS', value: fmt(totalStreams), detail: 'Reported music streams · Jan–Dec 2026', kind: 'stat' },
     { eyebrow: 'YOUR CATALOGUE', title: 'RELEASES IN 2026', value: fmt(yearReleases.length), detail: 'Releases with a release date in 2026', kind: 'stat' },
     { eyebrow: 'YOUR PEAK', title: 'STRONGEST MONTH', value: streams.length ? strongestMonth.month.toUpperCase() : 'NOT AVAILABLE', detail: streams.length ? `${fmt(strongestMonth.streams)} reported music streams` : 'No monthly stream records available', kind: 'stat' },
     { eyebrow: 'YOUR BIGGEST RELEASE', title: releaseStreams[0]?.title || 'NO LINKED RELEASE DATA', value: releaseStreams[0] ? fmt(releaseStreams[0].streams) : '—', detail: '2026 reported streams linked to this release', kind: 'release' },
-    { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Ranked only from records linked to a release', kind: 'list' },
+    { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Ranked only from records linked to a release', kind: 'list' },\n    ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Ranked from release-linked streams for signed artist accounts only.', kind: 'list' }] : []),
     { eyebrow: 'TIKTOK UGC', title: 'UGC STREAMS', value: 'NOT AVAILABLE', detail: 'TikTok UGC data source has not yet been verified. This is separate from music streams.', kind: 'notice' },
     { eyebrow: 'YOUR ROYALTIES', title: 'VERIFIED EARNINGS', value: earningsText.join(' · ') || 'NOT AVAILABLE', detail: 'Currencies are shown separately; no conversion is applied.', kind: 'list' },
     { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
-  ], [selected?.name, totalStreams, yearReleases.length, streams.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText.join('|')]);
+  ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, streams.length, strongestMonth.month, strongestMonth.streams, releaseStreams, earningsText.join('|'), artistRankings]);
 
   const downloadShareCard = async () => {
     const canvas = document.createElement('canvas');
@@ -197,7 +197,7 @@ const Wrapped: React.FC = () => {
         </div>
 
         <Card><CardHeader><CardTitle>Top releases by linked music streams</CardTitle><CardDescription>All catalogue releases are considered for stream rankings. Only records linked to a release are ranked.</CardDescription></CardHeader><CardContent>{releaseStreams.length ? <div className="space-y-3">{releaseStreams.slice(0, 5).map((release, index) => <div key={release.id} className="flex items-center gap-3"><span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}.</span>{release.cover_art_url ? <img src={release.cover_art_url} alt="" className="h-11 w-11 rounded-lg object-cover"/> : <div className="h-11 w-11 rounded-lg bg-muted"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{release.title}</p><p className="text-xs text-muted-foreground">{release.release_type || 'Release'} · {release.release_date}</p></div><span className="text-sm font-bold tabular-nums">{fmt(release.streams)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No release-linked stream records found.</p>}</CardContent></Card>
-        <div className="rounded-2xl border border-dashed p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/> Beta readiness</div><p className="mt-2 text-sm text-muted-foreground">This is an administrator preview. TikTok UGC, label-wide artist rankings and server-side data aggregation still require verified sources and permissions. Do not publish or distribute these preview cards until the account mapping and data coverage have been reviewed.</p></div>
+        <div className="rounded-2xl border border-dashed p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/> Beta readiness</div><p className="mt-2 text-sm text-muted-foreground">This is an administrator preview. TikTok UGC and server-side data aggregation still require verified sources and permissions. Label artist rankings are shown only where release-to-signed-artist links exist. Do not publish or distribute these preview cards until the account mapping and data coverage have been reviewed.</p></div>
       </>}
     </main>
   );
