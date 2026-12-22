@@ -349,7 +349,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               </div>
             </section>
           )}
-          {children}
+          <div className="dashboard-page-content min-w-0 w-full max-w-full">{children}</div>
         </main>
       </div>
       <AccountNameMigrationModal />
