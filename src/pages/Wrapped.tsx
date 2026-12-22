@@ -46,6 +46,7 @@ const AnimatedNumber = ({ value, className = '' }: { value: string; className?: 
 const Wrapped: React.FC = () => {
   const { isAdmin, loading: roleLoading } = useAdminRole();
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(true);
   const [selectedId, setSelectedId] = useState('');
   const [releases, setReleases] = useState<Release[]>([]);
   const [streams, setStreams] = useState<StreamRow[]>([]);
@@ -59,15 +60,18 @@ const Wrapped: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
-    if (roleLoading || !isAdmin) return;
+    if (roleLoading) return;
     let active = true;
-    supabase.rpc('get_wrapped_2026_admin_accounts').then(({ data, error: queryError }) => {
+    setAccountsLoading(true);
+    supabase.rpc(isAdmin ? 'get_wrapped_2026_admin_accounts' : 'get_wrapped_2026_my_accounts').then(({ data, error: queryError }) => {
       if (!active) return;
       if (queryError) { setError(queryError.message); return; }
       const list = (data || []) as Account[];
       setAccounts(list);
       if (list.length) setSelectedId((current) => current || list[0].id);
-    });
+    }).catch((queryError) => {
+      if (active) setError(queryError instanceof Error ? queryError.message : 'Your Wrapped accounts could not be loaded.');
+    }).finally(() => { if (active) setAccountsLoading(false); });
     return () => { active = false; };
   }, [isAdmin, roleLoading]);
 
@@ -78,7 +82,7 @@ const Wrapped: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      const { data, error: previewError } = await supabase.rpc('get_wrapped_2026_admin_preview', { p_artist_id: selected.id });
+      const { data, error: previewError } = await supabase.rpc(isAdmin ? 'get_wrapped_2026_admin_preview' : 'get_wrapped_2026_my_preview', { p_artist_id: selected.id });
       if (previewError) throw previewError;
       const payload = (data || {}) as { releases?: Release[]; streams?: StreamRow[]; roster?: ArtistAccount[] };
       const releaseRows = payload.releases || [];
@@ -321,8 +325,8 @@ const Wrapped: React.FC = () => {
     };
   }, [isFullscreen]);
 
-  if (roleLoading) return <div className="p-8 text-sm text-muted-foreground">Checking administrator access…</div>;
-  if (!isAdmin) return <div className="p-8"><Card><CardContent className="p-6">MALPINOHdistro Wrapped beta is restricted to full administrators.</CardContent></Card></div>;
+  if (roleLoading || accountsLoading) return <div className="p-8 text-sm text-muted-foreground">Loading your Wrapped access…</div>;
+  if (!accounts.length && !error) return <main className="wrapped-page mx-auto w-full max-w-4xl px-4 py-10"><Card><CardContent className="p-8 text-center"><WrappedBrand/><h1 className="mt-6 text-2xl font-black">Your Wrapped is not ready yet</h1><p className="mt-2 text-sm text-muted-foreground">We could not find an artist or label account linked to your login. Contact MALPINOHdistro support if you think this is a mistake.</p></CardContent></Card></main>;
 
   return (
     <main className="wrapped-page mx-auto w-full max-w-none space-y-5 px-3 py-3 pb-24 sm:space-y-6 sm:px-4 sm:py-5 lg:px-6">
@@ -330,13 +334,13 @@ const Wrapped: React.FC = () => {
         <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-fuchsia-600/30 blur-3xl" />
         <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl" />
         <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
-          <div><WrappedBrand dark/><p className="mt-8 text-xs font-bold uppercase tracking-[.28em] text-fuchsia-200">Private administrator preview</p><h1 className="mt-2 text-4xl font-black tracking-tight sm:text-6xl">WRAPPED<br/><span className="text-fuchsia-300">2026.</span></h1><p className="mt-3 max-w-lg text-sm text-white/70">A year in music and catalogue. Preview artist and label accounts before public release.</p></div>
-          <Badge className="border border-amber-300/30 bg-amber-300/10 text-amber-200">BETA · ADMIN ONLY</Badge>
+          <div><WrappedBrand dark/><p className="mt-8 text-xs font-bold uppercase tracking-[.28em] text-fuchsia-200">Your personal music recap</p><h1 className="mt-2 text-4xl font-black tracking-tight sm:text-6xl">WRAPPED<br/><span className="text-fuchsia-300">2026.</span></h1><p className="mt-3 max-w-lg text-sm text-white/70">Your 2026 music story, built from the reports and releases available to your account.</p></div>
+          <Badge className="border border-amber-300/30 bg-amber-300/10 text-amber-200">2026 · YOUR RECAP</Badge>
         </div>
       </section>
 
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary"/> Preview an account</CardTitle><CardDescription>Choose an artist or label account to inspect its 2026 source data.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary"/> Your Wrapped account</CardTitle><CardDescription>Choose an account you own or have permission to view.</CardDescription></CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row">
           <Select value={selectedId} onValueChange={setSelectedId}><SelectTrigger className="w-full sm:max-w-md"><SelectValue placeholder="Select artist or label"/></SelectTrigger><SelectContent>{accounts.map((account) => <SelectItem key={account.id} value={account.id}>{account.name} · {account.account_type}</SelectItem>)}</SelectContent></Select>
           <Button variant="outline" onClick={() => void loadWrapped()} disabled={!selected || loading}><RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}/>Refresh data</Button>
@@ -345,7 +349,7 @@ const Wrapped: React.FC = () => {
 
       {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0"/>{error}</div>}
       {selected && <>
-        <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{selected.name}</h2><p className="text-sm text-muted-foreground">2026 account preview · {selected.account_type}</p></div><Badge variant="outline">Preview only</Badge></div>
+        <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{selected.name}</h2><p className="text-sm text-muted-foreground">2026 recap · {selected.account_type}</p></div><Badge variant="outline">Personal recap</Badge></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Card><CardContent className="p-5"><Music2 className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">{selected.account_type === 'label' ? 'Streams credited to this label account' : 'Reported music streams'}</p><p className="mt-1 text-2xl font-black tabular-nums">{loading ? '—' : fmt(totalStreams)}</p></CardContent></Card>
           <Card><CardContent className="p-5"><Disc3 className="mb-3 h-5 w-5 text-primary"/><p className="text-xs text-muted-foreground">Approved releases dated in 2026</p><p className="mt-1 text-2xl font-black tabular-nums">{loading ? '—' : fmt(yearReleases.length)}</p></CardContent></Card>
