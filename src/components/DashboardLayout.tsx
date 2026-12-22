@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import GuidedTour from './GuidedTour';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -56,7 +56,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<{ full_name: string | null; avatar_url: string | null; username: string | null } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   useEffect(() => {
     const openMenu = () => setSidebarOpen(true);
@@ -82,19 +82,19 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     if (!featureKey) { setSeenFeatures([]); return; }
     try { setSeenFeatures(JSON.parse(localStorage.getItem(featureKey) || '[]')); } catch { setSeenFeatures([]); }
   }, [featureKey]);
-  const markFeatureSeen = (feature: string) => {
+  const markFeatureSeen = useCallback((feature: string) => {
     if (!featureKey) return;
     setSeenFeatures((current) => {
       const next = Array.from(new Set([...current, feature]));
       try { localStorage.setItem(featureKey, JSON.stringify(next)); } catch { /* no-op */ }
       return next;
     });
-  };
+  }, [featureKey]);
   useEffect(() => {
     if (location.pathname.startsWith('/artist-hub')) markFeatureSeen('artist-hub');
     if (location.pathname.startsWith('/collective/center')) markFeatureSeen('collective');
     if (location.pathname.startsWith('/achievements')) markFeatureSeen('achievements');
-  }, [location.pathname, featureKey]);
+  }, [location.pathname, markFeatureSeen]);
   const { isAdmin: isFullAdmin, hasAnyAdminRole } = useAdminRole();
 
   // finance_manager / distribution_manager without full admin → admin panel only
