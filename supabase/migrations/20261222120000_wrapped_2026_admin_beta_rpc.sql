@@ -15,7 +15,7 @@ BEGIN
   END IF;
 
   RETURN QUERY
-  SELECT a.id, a.name, a.account_type
+  SELECT a.id, a.name, a.account_type::text
   FROM public.artists a
   ORDER BY a.name;
 END;
