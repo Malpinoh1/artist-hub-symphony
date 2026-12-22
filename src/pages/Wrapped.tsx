@@ -123,7 +123,6 @@ const Wrapped: React.FC = () => {
     { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Includes collaborative releases when this account is credited in the monthly stream report.', kind: 'list' },
     ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Based on this label account’s reported streams for releases linked to signed artist accounts.', kind: 'list' }] : []),
     { eyebrow: 'MADE TO SHARE', title: 'YOUR YEAR AT A GLANCE', value: fmt(totalStreams), detail: fmt(yearReleases.length) + ' approved releases · ' + (totalStreams > 0 ? strongestMonth.month : 'No peak month available'), kind: 'summary' },
-    { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
   ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, strongestMonth.month, strongestMonth.streams, releaseStreams, artistRankings]);
 
   const downloadShareCard = async () => {
