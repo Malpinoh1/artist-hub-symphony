@@ -216,7 +216,7 @@ const Wrapped: React.FC = () => {
       ctx.fillStyle = "#f0abfc"; ctx.font = "700 26px system-ui,sans-serif"; ctx.fillText(fmt(topRelease.streams) + " reported streams", 82, 1205);
     }
     ctx.fillStyle = "rgba(255,255,255,.52)"; ctx.font = "20px system-ui,sans-serif"; ctx.fillText("Your sound. Your year. Your story.  ·  malpinohdistro.com.ng", 82, 1290, 920);
-    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   };
 
   const downloadSummaryCard = async () => {
@@ -225,7 +225,7 @@ const Wrapped: React.FC = () => {
       if (!blob) throw new Error("Could not create the share image.");
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a"); link.href = url; link.download = "malpinohdistro-wrapped-2026-summary.png"; link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) { setError(err instanceof Error ? err.message : "Could not download the share summary."); }
   };
 
