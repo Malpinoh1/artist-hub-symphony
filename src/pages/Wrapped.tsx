@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, ArrowLeft, ArrowRight, Download, Disc3, Eye, Maximize2, Minimize2, Music2, RefreshCw, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminRole } from '@/hooks/useAdminRole';
-import { useAdminRole } from '@/hooks/useAdminRole';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -47,6 +46,7 @@ const AnimatedNumber = ({ value, className = '' }: { value: string; className?: 
 const Wrapped: React.FC = () => {
   const { isAdmin, loading: roleLoading } = useAdminRole();
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(true);
   const [selectedId, setSelectedId] = useState('');
   const [releases, setReleases] = useState<Release[]>([]);
   const [streams, setStreams] = useState<StreamRow[]>([]);
@@ -62,13 +62,16 @@ const Wrapped: React.FC = () => {
   useEffect(() => {
     if (roleLoading) return;
     let active = true;
+    setAccountsLoading(true);
     supabase.rpc(isAdmin ? 'get_wrapped_2026_admin_accounts' : 'get_wrapped_2026_my_accounts').then(({ data, error: queryError }) => {
       if (!active) return;
       if (queryError) { setError(queryError.message); return; }
       const list = (data || []) as Account[];
       setAccounts(list);
       if (list.length) setSelectedId((current) => current || list[0].id);
-    });
+    }).catch((queryError) => {
+      if (active) setError(queryError instanceof Error ? queryError.message : 'Your Wrapped accounts could not be loaded.');
+    }).finally(() => { if (active) setAccountsLoading(false); });
     return () => { active = false; };
   }, [isAdmin, roleLoading]);
 
@@ -322,7 +325,8 @@ const Wrapped: React.FC = () => {
     };
   }, [isFullscreen]);
 
-  if (roleLoading) return <div className="p-8 text-sm text-muted-foreground">Loading your Wrapped access…</div>;
+  if (roleLoading || accountsLoading) return <div className="p-8 text-sm text-muted-foreground">Loading your Wrapped access…</div>;
+  if (!accounts.length && !error) return <main className="wrapped-page mx-auto w-full max-w-4xl px-4 py-10"><Card><CardContent className="p-8 text-center"><WrappedBrand/><h1 className="mt-6 text-2xl font-black">Your Wrapped is not ready yet</h1><p className="mt-2 text-sm text-muted-foreground">We could not find an artist or label account linked to your login. Contact MALPINOHdistro support if you think this is a mistake.</p></CardContent></Card></main>;
 
   return (
     <main className="wrapped-page mx-auto w-full max-w-none space-y-5 px-3 py-3 pb-24 sm:space-y-6 sm:px-4 sm:py-5 lg:px-6">
