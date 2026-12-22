@@ -91,14 +91,17 @@ const Wrapped: React.FC = () => {
     streams: streams.filter((row) => row.release_id === release.id).reduce((sum, row) => sum + Number(row.streams || 0), 0),
   })).filter((release) => release.streams > 0).sort((a, b) => b.streams - a.streams);
   const artistRankings = roster.map((artist) => ({ name: artist.artist_name, streams: releases.filter((release) => release.artist_account_id === artist.id).reduce((sum, release) => sum + streams.filter((row) => row.release_id === release.id).reduce((releaseSum, row) => releaseSum + Number(row.streams || 0), 0), 0) })).filter((artist) => artist.streams > 0).sort((a, b) => b.streams - a.streams);
+  const topRelease = releaseStreams[0];
+  const shareSummary = (selected?.name || 'Your music') + ' — MALPINOHdistro Wrapped 2026: ' + fmt(totalStreams) + ' reported music streams, ' + fmt(yearReleases.length) + ' approved releases, strongest month ' + (totalStreams > 0 ? strongestMonth.month : 'not available') + (topRelease ? ', biggest linked release ' + topRelease.title : '') + '.';
   const slides = useMemo(() => [
     { eyebrow: 'YOUR YEAR IN MUSIC', title: 'WRAPPED', value: '2026', detail: selected?.name || 'MALPINOHdistro artist', kind: 'intro' },
     { eyebrow: 'THE YEAR IN NUMBERS', title: 'MUSIC STREAMS', value: fmt(totalStreams), detail: selected?.account_type === 'label' ? 'Reported streams credited to this label account · 2026 reports available so far' : 'Reported music streams · 2026 reports available so far', kind: 'stat' },
-    { eyebrow: 'YOUR CATALOGUE', title: 'APPROVED RELEASES IN 2026', value: fmt(yearReleases.length), detail: 'Approved releases with a release date in 2026', kind: 'stat' },
+    { eyebrow: 'YOUR CATALOGUE', title: 'APPROVED RELEASES IN 2026', value: fmt(yearReleases.length), detail: 'Approved releases with a release date in 2026', kind: 'releases' },
     { eyebrow: 'YOUR PEAK', title: 'STRONGEST MONTH', value: totalStreams > 0 ? strongestMonth.month.toUpperCase() : 'NOT AVAILABLE', detail: totalStreams > 0 ? `${fmt(strongestMonth.streams)} reported music streams` : 'No monthly stream records available', kind: 'stat' },
     { eyebrow: 'YOUR BIGGEST RELEASE', title: releaseStreams[0]?.title || 'NO LINKED RELEASE DATA', value: releaseStreams[0] ? fmt(releaseStreams[0].streams) : '—', detail: '2026 reported streams linked to this release', kind: 'release' },
     { eyebrow: 'YOUR TOP RELEASES', title: 'CATALOGUE HIGHLIGHTS', value: releaseStreams.slice(0, 5).map((r, i) => `${i + 1}. ${r.title} — ${fmt(r.streams)}`).join(' • ') || 'No release-linked stream records', detail: 'Includes collaborative releases when this account is credited in the monthly stream report.', kind: 'list' },
     ...(selected?.account_type === 'label' ? [{ eyebrow: 'YOUR LABEL ROSTER', title: 'LEADING ARTISTS', value: artistRankings.slice(0, 5).map((artist, i) => `${i + 1}. ${artist.name} — ${fmt(artist.streams)}`).join(' • ') || 'NO ATTRIBUTABLE ARTIST DATA', detail: 'Based on this label account’s reported streams for releases linked to signed artist accounts.', kind: 'list' }] : []),
+    { eyebrow: 'MADE TO SHARE', title: 'YOUR YEAR AT A GLANCE', value: fmt(totalStreams), detail: fmt(yearReleases.length) + ' approved releases · ' + (totalStreams > 0 ? strongestMonth.month : 'No peak month available'), kind: 'summary' },
     { eyebrow: 'THANK YOU FOR THE MUSIC', title: 'THAT WAS YOUR 2026', value: selected?.name || '', detail: 'Powered by MALPINOHdistro', kind: 'outro' },
   ], [selected?.name, selected?.account_type, totalStreams, yearReleases.length, strongestMonth.month, strongestMonth.streams, releaseStreams, artistRankings]);
 
@@ -151,6 +154,79 @@ const Wrapped: React.FC = () => {
     link.download = `malpinohdistro-wrapped-2026-slide-${slideIndex + 1}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
+  };
+
+  const createSummaryBlob = async (): Promise<Blob | null> => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const background = ctx.createLinearGradient(0, 0, 1080, 1350);
+    background.addColorStop(0, "#090b16"); background.addColorStop(.58, "#18223c"); background.addColorStop(1, "#090b16");
+    ctx.fillStyle = background; ctx.fillRect(0, 0, 1080, 1350);
+    const glow = ctx.createRadialGradient(900, 150, 20, 900, 150, 620);
+    glow.addColorStop(0, "rgba(236,72,153,.42)"); glow.addColorStop(1, "rgba(236,72,153,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 900);
+    ctx.fillStyle = "rgba(255,255,255,.06)";
+    for (let i = 0; i < 15; i++) ctx.fillRect(0, i * 90, 1080, 1);
+    const logo = new Image();
+    const logoReady = new Promise<boolean>((resolve) => { logo.onload = () => resolve(true); logo.onerror = () => resolve(false); });
+    logo.src = BRAND_LOGO;
+    if (await logoReady && logo.naturalWidth) ctx.drawImage(logo, 78, 58, 76, 76);
+    ctx.fillStyle = "#fff"; ctx.font = "800 30px system-ui,sans-serif"; ctx.fillText("MALPINOH", 174, 104);
+    ctx.fillStyle = "#f0abfc"; ctx.fillText("DISTRO", 380, 104);
+    ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.font = "700 24px system-ui,sans-serif"; ctx.fillText("YOUR 2026 MUSIC RECAP", 80, 225);
+    ctx.fillStyle = "#fff"; ctx.font = "800 54px system-ui,sans-serif"; ctx.fillText((selected?.name || "YOUR MUSIC").slice(0, 28), 80, 300, 900);
+    ctx.fillStyle = "#f0abfc"; ctx.font = "900 150px system-ui,sans-serif"; ctx.fillText(fmt(totalStreams), 72, 500, 930);
+    ctx.fillStyle = "rgba(255,255,255,.82)"; ctx.font = "700 28px system-ui,sans-serif"; ctx.fillText("REPORTED MUSIC STREAMS", 84, 552);
+    ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fillRect(80, 610, 920, 2);
+    const metrics = [{ label: "APPROVED RELEASES", value: fmt(yearReleases.length) }, { label: "STRONGEST MONTH", value: totalStreams > 0 ? strongestMonth.month.toUpperCase() : "—" }];
+    metrics.forEach((metric, index) => {
+      const x = 82 + index * 470;
+      ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = "700 19px system-ui,sans-serif"; ctx.fillText(metric.label, x, 690);
+      ctx.fillStyle = "#fff"; ctx.font = "800 48px system-ui,sans-serif"; ctx.fillText(metric.value, x, 755, 430);
+    });
+    ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = "700 20px system-ui,sans-serif"; ctx.fillText("RELEASE ARTWORK", 82, 840);
+    const artworks = yearReleases.filter((release) => release.cover_art_url).slice(0, 5);
+    for (let index = 0; index < artworks.length; index++) {
+      const image = new Image(); image.crossOrigin = "anonymous"; image.src = artworks[index].cover_art_url as string;
+      try {
+        await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(); });
+        ctx.drawImage(image, 82 + index * 184, 875, 160, 160);
+      } catch {
+        ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(82 + index * 184, 875, 160, 160);
+      }
+    }
+    if (topRelease) {
+      ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = "700 19px system-ui,sans-serif"; ctx.fillText("TOP LINKED RELEASE", 82, 1110);
+      ctx.fillStyle = "#fff"; ctx.font = "800 34px system-ui,sans-serif"; ctx.fillText(topRelease.title.slice(0, 42), 82, 1160, 900);
+      ctx.fillStyle = "#f0abfc"; ctx.font = "700 26px system-ui,sans-serif"; ctx.fillText(fmt(topRelease.streams) + " reported streams", 82, 1205);
+    }
+    ctx.fillStyle = "rgba(255,255,255,.52)"; ctx.font = "20px system-ui,sans-serif"; ctx.fillText("Your sound. Your year. Your story.  ·  malpinohdistro.com.ng", 82, 1290, 920);
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  };
+
+  const downloadSummaryCard = async () => {
+    try {
+      const blob = await createSummaryBlob();
+      if (!blob) throw new Error("Could not create the share image.");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = "malpinohdistro-wrapped-2026-summary.png"; link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not download the share summary."); }
+  };
+
+  const shareSummaryCard = async () => {
+    try {
+      const blob = await createSummaryBlob();
+      if (!blob) throw new Error("Could not create the share image.");
+      const file = new File([blob], "malpinohdistro-wrapped-2026-summary.png", { type: "image/png" });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) await navigator.share({ title: "My MALPINOHdistro Wrapped 2026", text: shareSummary, files: [file] });
+      else await downloadSummaryCard();
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      setError(err instanceof Error ? err.message : "Could not share the summary.");
+    }
   };
 
   const toggleFullscreen = async () => {
@@ -220,6 +296,8 @@ const Wrapped: React.FC = () => {
                 <h3 className="mt-4 max-w-3xl text-4xl font-black uppercase leading-[.94] tracking-[-.045em] sm:text-6xl lg:text-7xl">{slides[slideIndex].title}</h3>
                 <p className="mt-10 break-words text-5xl font-black leading-[.95] tracking-[-.055em] text-white sm:text-7xl lg:text-8xl">{slides[slideIndex].value}</p>
                 <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">{slides[slideIndex].detail}</p>
+                {slides[slideIndex].kind === 'releases' && <div className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">{yearReleases.slice(0, 6).map((release) => <div key={release.id} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-xl border border-white/20 bg-white/10 shadow-lg">{release.cover_art_url ? <img src={release.cover_art_url} alt={release.title + ' cover artwork'} className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-110" /> : <div className="flex h-full items-center justify-center text-xs text-white/60">No artwork</div>}</div><p className="mt-2 truncate text-xs font-semibold text-white/85">{release.title}</p></div>)}</div>}
+                {slides[slideIndex].kind === 'summary' && <div className="mt-8 grid max-w-xl grid-cols-2 gap-3"><div className="rounded-xl border border-white/15 bg-white/10 p-4"><p className="text-[10px] font-bold tracking-widest text-white/60">APPROVED RELEASES</p><p className="mt-1 text-3xl font-black">{fmt(yearReleases.length)}</p></div><div className="rounded-xl border border-white/15 bg-white/10 p-4"><p className="text-[10px] font-bold tracking-widest text-white/60">STRONGEST MONTH</p><p className="mt-1 text-2xl font-black">{totalStreams > 0 ? strongestMonth.month : '—'}</p></div></div>}
               </div>
               <div className="relative z-10 mt-12 flex flex-wrap items-end justify-between gap-4">
                 <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-white/45">MALPINOHdistro</p><p className="mt-1 text-xs text-white/70">Your sound. Your year. Your story.</p></div>
@@ -230,13 +308,20 @@ const Wrapped: React.FC = () => {
         </Card>
         <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">Slide {slideIndex + 1} of {slides.length} · Use the arrows to move through the story.</p><Button variant="ghost" size="sm" onClick={() => setSlideIndex(0)}>Replay from start</Button></div>
 
+        <Card className="overflow-hidden border-0 bg-[#0b1020] text-white shadow-xl">
+          <CardContent className="grid gap-6 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+            <div><p className="text-xs font-bold uppercase tracking-[.24em] text-fuchsia-200">Your shareable recap</p><h3 className="mt-2 text-2xl font-black sm:text-3xl">{selected.name}, this was your 2026.</h3><p className="mt-2 max-w-2xl text-sm text-white/70">{shareSummary}</p><div className="mt-4 flex flex-wrap gap-2">{yearReleases.filter((release) => release.cover_art_url).slice(0, 5).map((release) => <img key={release.id} src={release.cover_art_url as string} alt={release.title + ' artwork'} className="h-14 w-14 rounded-lg object-cover ring-1 ring-white/20 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 hover:scale-105" />)}</div></div>
+            <div className="flex flex-col gap-2 sm:min-w-44"><Button onClick={() => void shareSummaryCard()} className="w-full">Share summary</Button><Button variant="secondary" onClick={() => void downloadSummaryCard()} className="w-full"><Download className="mr-2 h-4 w-4"/>Download PNG</Button></div>
+          </CardContent>
+        </Card>
+
         <div className="grid gap-4 lg:grid-cols-2">
           <Card><CardHeader><CardTitle>Stream data coverage</CardTitle><CardDescription>Music streams are based on processed monthly royalty reports.</CardDescription></CardHeader><CardContent className="space-y-3"><div className="rounded-xl border p-4"><p className="text-sm font-semibold">Music streams</p><p className="text-2xl font-black">{fmt(totalStreams)}</p><p className="text-xs text-muted-foreground">Reported totals · available 2026 monthly reports</p></div><div className="rounded-xl border p-4"><p className="text-sm font-semibold">Stream records not linked to a release</p><p className="text-xl font-bold">{fmt(unlinkedStreamTotal)}</p><p className="text-xs text-muted-foreground">{fmt(unlinkedStreamRows.length)} monthly records are not included in release rankings.</p></div></CardContent></Card>
           
         </div>
 
         <Card><CardHeader><CardTitle>Top releases by linked music streams</CardTitle><CardDescription>All catalogue releases are considered for stream rankings. Only records linked to a release are ranked.</CardDescription></CardHeader><CardContent>{releaseStreams.length ? <div className="space-y-3">{releaseStreams.slice(0, 5).map((release, index) => <div key={release.id} className="flex items-center gap-3"><span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}.</span>{release.cover_art_url ? <img src={release.cover_art_url} alt="" className="h-11 w-11 rounded-lg object-cover"/> : <div className="h-11 w-11 rounded-lg bg-muted"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{release.title}</p><p className="text-xs text-muted-foreground">{release.release_type || 'Release'} · {release.release_date}</p></div><span className="text-sm font-bold tabular-nums">{fmt(release.streams)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No release-linked stream records found.</p>}</CardContent></Card>
-        <div className="rounded-2xl border border-dashed p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/> Beta readiness</div><p className="mt-2 text-sm text-muted-foreground"></p></div>
+        <div className="rounded-2xl border border-dashed p-5"><div className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/> Beta readiness</div><p className="mt-2 text-sm text-muted-foreground">Preview data reflects currently available 2026 reports. Artwork appears when a release has a cover image. Share cards are generated in your browser.</p></div>
       </>}
     </main>
   );
