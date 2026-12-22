@@ -109,30 +109,33 @@ const Wrapped: React.FC = () => {
     canvas.height = 1920;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const gradient = ctx.createLinearGradient(0, 0, 1080, 1920);
-    gradient.addColorStop(0, '#100d20');
-    gradient.addColorStop(0.55, '#3b1458');
-    gradient.addColorStop(1, '#111827');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 1080, 1920);
-    ctx.fillStyle = 'rgba(217,70,239,.18)';
-    ctx.beginPath(); ctx.arc(900, 250, 300, 0, Math.PI * 2); ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#f5d0fe';
-    ctx.font = 'bold 34px Arial';
-    ctx.fillText('MALPINOHdistro', 540, 210);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 76px Arial';
-    ctx.fillText(slides[slideIndex].eyebrow, 540, 610, 930);
-    ctx.font = '900 104px Arial';
-    const value = slides[slideIndex].value;
-    const lines = value.length > 20 ? value.match(/.{1,18}(?:\s|$)/g)?.slice(0, 5) || [value.slice(0, 22)] : [value];
-    lines.forEach((line, index) => ctx.fillText(line.trim(), 540, 850 + index * 125, 940));
-    ctx.fillStyle = '#e9d5ff';
-    ctx.font = '42px Arial';
-    ctx.fillText(slides[slideIndex].title, 540, 1450, 930);
-    ctx.font = '30px Arial';
-    ctx.fillText('MALPINOHdistro Wrapped 2026', 540, 1780);
+    const slide = slides[slideIndex];
+    const palettes = [['#09051b','#4c1d95','#ec4899'],['#071a25','#0e7490','#67e8f9'],['#1b1020','#9d174d','#f9a8d4'],['#101b16','#166534','#bef264'],['#1d1029','#6d28d9','#f0abfc'],['#151126','#4338ca','#a5b4fc'],['#21140a','#9a3412','#fdba74'],['#101522','#334155','#cbd5e1'],['#160d24','#701a75','#f0abfc']];
+    const [base, mid, accent] = palettes[slideIndex % palettes.length];
+    const gradient = ctx.createLinearGradient(0,0,1080,1920);
+    gradient.addColorStop(0,base); gradient.addColorStop(.58,mid); gradient.addColorStop(1,'#070711');
+    ctx.fillStyle=gradient; ctx.fillRect(0,0,1080,1920);
+    const glow=ctx.createRadialGradient(850,350,20,850,350,650);
+    glow.addColorStop(0,accent+'66'); glow.addColorStop(1,accent+'00');
+    ctx.fillStyle=glow; ctx.fillRect(0,0,1080,1250);
+    ctx.save(); ctx.translate(540,920); ctx.rotate(-.24); ctx.strokeStyle=accent+'35'; ctx.lineWidth=3;
+    for(let i=0;i<9;i++){ctx.beginPath();ctx.arc(0,0,240+i*48,0,Math.PI*2);ctx.stroke();} ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,.045)'; for(let i=0;i<22;i++)ctx.fillRect(0,i*92,1080,1);
+    ctx.textAlign='left'; ctx.fillStyle='#fff'; ctx.font='800 34px system-ui,sans-serif'; ctx.fillText('MALPINOH',82,145);
+    ctx.fillStyle=accent; ctx.fillText('DISTRO',285,145);
+    ctx.fillStyle='rgba(255,255,255,.65)'; ctx.font='700 25px system-ui,sans-serif'; ctx.fillText(String(slide.eyebrow).toUpperCase(),84,390,900);
+    ctx.fillStyle='#fff'; ctx.font='900 82px system-ui,sans-serif';
+    const words=String(slide.title).split(' '); let titleLine='',titleY=500;
+    words.forEach(word=>{const test=titleLine?titleLine+' '+word:word;if(ctx.measureText(test).width>900&&titleLine){ctx.fillText(titleLine,82,titleY);titleLine=word;titleY+=94;}else titleLine=test;});
+    if(titleLine)ctx.fillText(titleLine,82,titleY);
+    ctx.fillStyle=accent; ctx.font='900 116px system-ui,sans-serif';
+    const value=String(slide.value); const valueLines=value.length>22?(value.match(/.{1,18}(?:\\s|$)/g)||[value.slice(0,22)]).slice(0,5):[value];
+    valueLines.forEach((line,index)=>ctx.fillText(line.trim(),82,Math.max(790,titleY+210)+index*142,920));
+    for(let i=0;i<32;i++){const h=35+Math.abs(Math.sin(i*.72+slideIndex)*Math.cos(i*.19))*185;ctx.fillStyle=i%3===0?accent:'rgba(255,255,255,.34)';ctx.fillRect(82+i*29,1510-h/2,12,h);}
+    ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='32px system-ui,sans-serif';
+    const detail=String(slide.detail||''); const detailLines=(detail.match(/.{1,48}(?:\\s|$)/g)||[detail]).slice(0,3);
+    detailLines.forEach((line,index)=>ctx.fillText(line.trim(),82,1660+index*48,900));
+    ctx.fillStyle='rgba(255,255,255,.58)';ctx.font='26px system-ui,sans-serif';ctx.fillText('MALPINOHdistro  /  WRAPPED 2026',82,1840);
     const logo = new Image();
     const logoReady = new Promise<boolean>((resolve) => {
       logo.onload = () => resolve(true);
@@ -209,9 +212,20 @@ const Wrapped: React.FC = () => {
         <Card ref={previewRef} className={`overflow-hidden border-0 bg-[#100d20] text-white shadow-xl ${isFullscreen ? "fixed inset-0 z-[100] h-[100dvh] w-screen max-w-none rounded-none" : "w-full"}`} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0]?.clientX - touchStartX.current; touchStartX.current = null; if (delta < -45) setSlideIndex((value) => (value + 1) % slides.length); if (delta > 45) setSlideIndex((value) => Math.max(0, value - 1)); }}>
           <CardContent className="p-0">
             <div className="flex gap-1 px-4 pt-4">{slides.map((slide, index) => <div key={slide.title + index} className={`h-1.5 flex-1 rounded-full ${index <= slideIndex ? 'bg-fuchsia-300' : 'bg-white/20'}`}/>)}</div>
-            <div className={`flex flex-col justify-between p-7 sm:p-12 ${isFullscreen ? "h-[calc(100dvh-1.5rem)] min-h-0" : "min-h-[70svh] sm:min-h-[72svh]"}`}>
-              <div><WrappedBrand dark/><p className="mt-12 text-xs font-bold tracking-[.25em] text-fuchsia-200">{slides[slideIndex].eyebrow}</p><h3 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">{slides[slideIndex].title}</h3><p className="mt-8 break-words text-4xl font-black leading-tight text-fuchsia-200 sm:text-6xl">{slides[slideIndex].value}</p><p className="mt-5 max-w-2xl text-sm text-white/70 sm:text-base">{slides[slideIndex].detail}</p></div>
-              <div className="mt-12 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-white/50">MALPINOHdistro Wrapped · 2026</span><div className="flex flex-wrap gap-2"><Button variant="secondary" size="sm" onClick={toggleFullscreen}>{isFullscreen ? <Minimize2 className="mr-2 h-4 w-4"/> : <Maximize2 className="mr-2 h-4 w-4"/>}{isFullscreen ? "Exit full screen" : "Full screen"}</Button><Button variant="secondary" size="sm" onClick={downloadShareCard}><Download className="mr-2 h-4 w-4"/>Save slide</Button><Button variant="outline" size="icon" className="border-white/20 bg-white/10 text-white hover:bg-white/20" disabled={slideIndex === 0} onClick={() => setSlideIndex((value) => Math.max(0, value - 1))}><ArrowLeft className="h-4 w-4"/></Button><Button size="icon" onClick={() => setSlideIndex((value) => (value + 1) % slides.length)}><ArrowRight className="h-4 w-4"/></Button></div></div>
+            <div className={`relative isolate flex flex-col justify-between overflow-hidden p-6 sm:p-12 ${isFullscreen ? "h-[calc(100dvh-1.5rem)] min-h-0" : "min-h-[70svh] sm:min-h-[72svh]"}`} style={{background:['radial-gradient(circle at 85% 15%,rgba(236,72,153,.38),transparent 34%),linear-gradient(145deg,#09051b,#4c1d95 58%,#070711)','radial-gradient(circle at 80% 18%,rgba(103,232,249,.35),transparent 32%),linear-gradient(145deg,#071a25,#0e7490 58%,#070711)','radial-gradient(circle at 85% 20%,rgba(249,168,212,.35),transparent 34%),linear-gradient(145deg,#1b1020,#9d174d 58%,#070711)','radial-gradient(circle at 85% 20%,rgba(190,242,100,.3),transparent 34%),linear-gradient(145deg,#101b16,#166534 58%,#070711)'][slideIndex%4]}}>
+              <div aria-hidden className="pointer-events-none absolute -right-24 top-20 h-80 w-80 rounded-full border border-white/15 shadow-[0_0_0_28px_rgba(255,255,255,.025),0_0_0_68px_rgba(255,255,255,.02)]"/>
+              <div aria-hidden className="pointer-events-none absolute bottom-24 left-0 right-0 flex h-24 items-center justify-center gap-1 opacity-25">{Array.from({length:42},(_,i)=><span key={i} className="w-1 rounded-full bg-white" style={{height:`${18+Math.abs(Math.sin(i*.7+slideIndex)*72)}px`}}/>)}</div>
+              <div className="relative z-10">
+                <div className="flex items-center justify-between gap-3"><WrappedBrand dark/><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-white/75">2026 / THE RECAP</span></div>
+                <p className="mt-12 text-[10px] font-bold uppercase tracking-[.32em] text-white/65">{slides[slideIndex].eyebrow}</p>
+                <h3 className="mt-4 max-w-3xl text-4xl font-black uppercase leading-[.94] tracking-[-.045em] sm:text-6xl lg:text-7xl">{slides[slideIndex].title}</h3>
+                <p className="mt-10 break-words text-5xl font-black leading-[.95] tracking-[-.055em] text-white sm:text-7xl lg:text-8xl">{slides[slideIndex].value}</p>
+                <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">{slides[slideIndex].detail}</p>
+              </div>
+              <div className="relative z-10 mt-12 flex flex-wrap items-end justify-between gap-4">
+                <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-white/45">MALPINOHdistro</p><p className="mt-1 text-xs text-white/70">Your sound. Your year. Your story.</p></div>
+                <div className="flex flex-wrap gap-2"><Button variant="secondary" size="sm" onClick={toggleFullscreen}>{isFullscreen ? <Minimize2 className="mr-2 h-4 w-4"/> : <Maximize2 className="mr-2 h-4 w-4"/>}{isFullscreen ? "Exit full screen" : "Full screen"}</Button><Button variant="secondary" size="sm" onClick={downloadShareCard}><Download className="mr-2 h-4 w-4"/>Save slide</Button><Button variant="outline" size="icon" className="border-white/20 bg-white/10 text-white hover:bg-white/20" disabled={slideIndex===0} onClick={()=>setSlideIndex(value=>Math.max(0,value-1))}><ArrowLeft className="h-4 w-4"/></Button><Button size="icon" onClick={()=>setSlideIndex(value=>(value+1)%slides.length)}><ArrowRight className="h-4 w-4"/></Button></div>
+              </div>
             </div>
           </CardContent>
         </Card>
