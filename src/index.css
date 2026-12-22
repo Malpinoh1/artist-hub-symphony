@@ -485,7 +485,7 @@ main > * > * {
   max-width: 100% !important;
 }
 @media (max-width: 1023px) {
-  .dashboard-page-content [class*="grid-cols-"] {
+  .dashboard-page-content :is([class~="grid-cols-2"], [class~="grid-cols-3"], [class~="grid-cols-4"], [class~="grid-cols-5"], [class~="grid-cols-6"], [class~="grid-cols-7"], [class~="grid-cols-8"], [class~="grid-cols-9"], [class~="grid-cols-10"], [class~="grid-cols-11"], [class~="grid-cols-12"]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .dashboard-page-content [class*="col-span-"] {
@@ -493,7 +493,7 @@ main > * > * {
   }
 }
 @media (max-width: 639px) {
-  .dashboard-page-content [class*="grid-cols-"] {
+  .dashboard-page-content :is([class~="grid-cols-2"], [class~="grid-cols-3"], [class~="grid-cols-4"], [class~="grid-cols-5"], [class~="grid-cols-6"], [class~="grid-cols-7"], [class~="grid-cols-8"], [class~="grid-cols-9"], [class~="grid-cols-10"], [class~="grid-cols-11"], [class~="grid-cols-12"]) {
     grid-template-columns: minmax(0, 1fr);
   }
   .dashboard-page-content [class*="col-span-"] {
