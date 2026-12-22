@@ -51,6 +51,7 @@ BEGIN
     'releases', COALESCE((
       SELECT jsonb_agg(jsonb_build_object(
         'id', r.id,
+        'artist_id', r.artist_id,
         'title', r.title,
         'release_date', r.release_date,
         'release_type', r.release_type,
@@ -61,6 +62,13 @@ BEGIN
       ) ORDER BY r.release_date)
       FROM public.releases r
       WHERE r.artist_id = p_artist_id
+         OR EXISTS (
+           SELECT 1
+           FROM public.monthly_stream_stats linked_stream
+           WHERE linked_stream.artist_id = p_artist_id
+             AND linked_stream.period_year = 2026
+             AND linked_stream.release_id = r.id
+         )
     ), '[]'::jsonb),
     'streams', COALESCE((
       SELECT jsonb_agg(jsonb_build_object(
