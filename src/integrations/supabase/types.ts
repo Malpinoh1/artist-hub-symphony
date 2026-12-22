@@ -3726,6 +3726,14 @@ export type Database = {
         Args: { p_artist_id: string }
         Returns: Json
       }
+      get_wrapped_2026_my_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: { id: string; name: string; account_type: string }[]
+      }
+      get_wrapped_2026_my_preview: {
+        Args: { p_artist_id: string }
+        Returns: Json
+      }
 
       _can_manage_releases: { Args: never; Returns: boolean }
       _purge_row_refs: {
