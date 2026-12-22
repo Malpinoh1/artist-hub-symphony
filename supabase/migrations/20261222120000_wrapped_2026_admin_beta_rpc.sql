@@ -4,7 +4,7 @@ CREATE OR REPLACE FUNCTION public.get_wrapped_2026_admin_accounts()
 RETURNS TABLE (id uuid, name text, account_type text)
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 BEGIN
   IF auth.uid() IS NULL OR NOT EXISTS (
@@ -17,6 +17,7 @@ BEGIN
   RETURN QUERY
   SELECT a.id, a.name, a.account_type::text
   FROM public.artists a
+  WHERE a.account_type IN ('artist', 'label')
   ORDER BY a.name;
 END;
 $$;
@@ -25,7 +26,7 @@ CREATE OR REPLACE FUNCTION public.get_wrapped_2026_admin_preview(p_artist_id uui
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   v_account public.artists%ROWTYPE;
@@ -41,6 +42,9 @@ BEGIN
   SELECT * INTO v_account FROM public.artists WHERE id = p_artist_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Account not found' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_account.account_type NOT IN ('artist', 'label') THEN
+    RAISE EXCEPTION 'Unsupported Wrapped account type' USING ERRCODE = '22023';
   END IF;
 
   SELECT jsonb_build_object(
