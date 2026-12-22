@@ -133,6 +133,17 @@ const Wrapped: React.FC = () => {
     if (!ctx) return;
     const slide = slides[slideIndex];
     const palettes = [['#09051b','#4c1d95','#ec4899'],['#071a25','#0e7490','#67e8f9'],['#1b1020','#9d174d','#f9a8d4'],['#101b16','#166534','#bef264'],['#1d1029','#6d28d9','#f0abfc'],['#151126','#4338ca','#a5b4fc'],['#21140a','#9a3412','#fdba74'],['#101522','#334155','#cbd5e1'],['#160d24','#701a75','#f0abfc']];
+    const logo = new Image();
+    const logoReady = new Promise<boolean>((resolve) => {
+      logo.onload = () => resolve(true);
+      logo.onerror = () => resolve(false);
+    });
+    logo.src = BRAND_LOGO;
+    const logoLoaded = await logoReady;
+    if (!logoLoaded || !logo.naturalWidth) {
+      setError('The MALPINOHdistro logo could not be loaded. The share card was not downloaded so every export keeps the required logo.');
+      return;
+    }
     const [base, mid, accent] = palettes[slideIndex % palettes.length];
     const gradient = ctx.createLinearGradient(0,0,1080,1920);
     gradient.addColorStop(0,base); gradient.addColorStop(.58,mid); gradient.addColorStop(1,'#070711');
@@ -140,6 +151,18 @@ const Wrapped: React.FC = () => {
     const glow=ctx.createRadialGradient(850,350,20,850,350,650);
     glow.addColorStop(0,accent+'66'); glow.addColorStop(1,accent+'00');
     ctx.fillStyle=glow; ctx.fillRect(0,0,1080,1250);
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    for (let row = -1; row < 5; row++) {
+      for (let col = -1; col < 4; col++) {
+        ctx.save();
+        ctx.translate(col * 390 + (row % 2 ? 150 : 0), row * 430);
+        ctx.rotate(-0.22);
+        ctx.drawImage(logo, 0, 0, 190, 190);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
     ctx.save(); ctx.translate(540,920); ctx.rotate(-.24); ctx.strokeStyle=accent+'35'; ctx.lineWidth=3;
     for(let i=0;i<9;i++){ctx.beginPath();ctx.arc(0,0,240+i*48,0,Math.PI*2);ctx.stroke();} ctx.restore();
     ctx.fillStyle='rgba(255,255,255,.045)'; for(let i=0;i<22;i++)ctx.fillRect(0,i*92,1080,1);
@@ -169,17 +192,6 @@ const Wrapped: React.FC = () => {
     const detail=String(slide.detail||''); const detailLines=(detail.match(/.{1,48}(?:\\s|$)/g)||[detail]).slice(0,3);
     detailLines.forEach((line,index)=>ctx.fillText(line.trim(),82,1660+index*48,900));
     ctx.fillStyle='rgba(255,255,255,.58)';ctx.font='26px system-ui,sans-serif';ctx.fillText('MALPINOHdistro  /  WRAPPED 2026',82,1840);
-    const logo = new Image();
-    const logoReady = new Promise<boolean>((resolve) => {
-      logo.onload = () => resolve(true);
-      logo.onerror = () => resolve(false);
-    });
-    logo.src = BRAND_LOGO;
-    const logoLoaded = await logoReady;
-    if (!logoLoaded || !logo.naturalWidth) {
-      setError('The MALPINOHdistro logo could not be loaded. The share card was not downloaded so every export keeps the required logo.');
-      return;
-    }
     ctx.drawImage(logo, 500, 80, 80, 80);
     const link = document.createElement('a');
     link.download = `malpinohdistro-wrapped-2026-slide-${slideIndex + 1}.png`;
@@ -192,19 +204,31 @@ const Wrapped: React.FC = () => {
     canvas.width = 1080; canvas.height = 1350;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
+    const logo = new Image();
+    const logoReady = new Promise<boolean>((resolve) => { logo.onload = () => resolve(true); logo.onerror = () => resolve(false); });
+    logo.src = BRAND_LOGO;
+    const logoLoaded = await logoReady;
+    if (!logoLoaded || !logo.naturalWidth) { setError("The MALPINOHdistro logo could not be loaded. The summary image was not created."); return null; }
     const background = ctx.createLinearGradient(0, 0, 1080, 1350);
     background.addColorStop(0, "#090b16"); background.addColorStop(.58, "#18223c"); background.addColorStop(1, "#090b16");
     ctx.fillStyle = background; ctx.fillRect(0, 0, 1080, 1350);
     const glow = ctx.createRadialGradient(900, 150, 20, 900, 150, 620);
     glow.addColorStop(0, "rgba(236,72,153,.42)"); glow.addColorStop(1, "rgba(236,72,153,0)");
     ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 900);
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    for (let row = -1; row < 4; row++) {
+      for (let col = -1; col < 4; col++) {
+        ctx.save();
+        ctx.translate(col * 390 + (row % 2 ? 140 : 0), row * 390);
+        ctx.rotate(-0.22);
+        ctx.drawImage(logo, 0, 0, 180, 180);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
     ctx.fillStyle = "rgba(255,255,255,.06)";
     for (let i = 0; i < 15; i++) ctx.fillRect(0, i * 90, 1080, 1);
-    const logo = new Image();
-    const logoReady = new Promise<boolean>((resolve) => { logo.onload = () => resolve(true); logo.onerror = () => resolve(false); });
-    logo.src = BRAND_LOGO;
-    const logoLoaded = await logoReady;
-    if (!logoLoaded || !logo.naturalWidth) { setError("The MALPINOHdistro logo could not be loaded. The summary image was not created."); return null; }
     ctx.drawImage(logo, 78, 58, 76, 76);
     ctx.fillStyle = "#fff"; ctx.font = "800 30px system-ui,sans-serif"; ctx.fillText("MALPINOH", 174, 104);
     ctx.fillStyle = "#f0abfc"; ctx.fillText("DISTRO", 380, 104);
@@ -322,6 +346,9 @@ const Wrapped: React.FC = () => {
             <nav aria-label="Wrapped story progress" className="flex gap-1.5 px-4 pt-4 sm:gap-2">{slides.map((slide, index) => <button key={slide.title + index} type="button" aria-label={`Go to slide ${index + 1}: ${slide.title}`} aria-current={index === slideIndex ? 'step' : undefined} onClick={() => setSlideIndex(index)} className={`h-2 min-w-0 flex-1 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#100d20] ${index <= slideIndex ? 'bg-fuchsia-300' : 'bg-white/25 hover:bg-white/45'}`}/>)}</nav>
             <div key={slideIndex} role="region" aria-label={`Wrapped slide ${slideIndex + 1} of ${slides.length}`} aria-live="polite" tabIndex={0} onKeyDown={(event) => { if (event.key === 'ArrowRight') setSlideIndex((value) => Math.min(slides.length - 1, value + 1)); if (event.key === 'ArrowLeft') setSlideIndex((value) => Math.max(0, value - 1)); }} className={`wrapped-slide-enter relative isolate flex flex-col justify-between overflow-hidden p-4 pb-5 sm:p-8 lg:p-12 ${isFullscreen ? "h-[calc(100dvh-2.5rem)] min-h-0" : "min-h-[min(76svh,760px)] sm:min-h-[min(72svh,820px)]"}`} style={{background:['radial-gradient(circle at 85% 15%,rgba(236,72,153,.38),transparent 34%),linear-gradient(145deg,#09051b,#4c1d95 58%,#070711)','radial-gradient(circle at 80% 18%,rgba(103,232,249,.35),transparent 32%),linear-gradient(145deg,#071a25,#0e7490 58%,#070711)','radial-gradient(circle at 85% 20%,rgba(249,168,212,.35),transparent 34%),linear-gradient(145deg,#1b1020,#9d174d 58%,#070711)','radial-gradient(circle at 85% 20%,rgba(190,242,100,.3),transparent 34%),linear-gradient(145deg,#101b16,#166534 58%,#070711)'][slideIndex%4]}}>
               <div aria-hidden className="wrapped-orbit pointer-events-none absolute -right-24 top-20 h-80 w-80 rounded-full border border-white/15 shadow-[0_0_0_28px_rgba(255,255,255,.025),0_0_0_68px_rgba(255,255,255,.02)]"/>
+              <div aria-hidden className="wrapped-logo-watermarks pointer-events-none absolute inset-0 z-0 overflow-hidden">
+                {Array.from({ length: 7 }, (_, index) => <img key={index} src={BRAND_LOGO} alt="" className="wrapped-logo-watermark" style={{ left: `${(index % 3) * 38 - 8}%`, top: `${Math.floor(index / 3) * 39 - 5}%`, animationDelay: `${index * -2.7}s` }} />)}
+              </div>
               <div aria-hidden className="wrapped-wave pointer-events-none absolute bottom-24 left-0 right-0 flex h-24 items-center justify-center gap-1 opacity-25">{Array.from({length:42},(_,i)=><span key={i} className="w-1 rounded-full bg-white" style={{height:`${18+Math.abs(Math.sin(i*.7+slideIndex)*72)}px`}}/>)}</div>
               <div className="relative z-10">
                 <div className="flex items-center justify-between gap-3"><WrappedBrand dark/><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-white/75">2026 / THE RECAP</span></div>
