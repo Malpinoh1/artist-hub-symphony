@@ -32,8 +32,10 @@ Deno.serve(async (req) => {
     const userId = userData.user.id;
     const email = userData.user.email || "user@malpinohdistro.com.ng";
 
-    const { plan_code, auto_renew = true, currency: requestedCurrency, renewal = false } = await req.json();
-    if (!renewal && !plan_code) return json({ error: "plan_code required" }, 400);
+    const { plan_code, auto_renew = true, currency: requestedCurrency, renewal = false, additional_artist } = await req.json();
+    const isAdditionalArtist = additional_artist !== undefined && additional_artist !== null;
+    let additionalArtistMeta: { name: string; email: string; phone: string | null } | null = null;
+    if (!renewal && !isAdditionalArtist && !plan_code) return json({ error: "plan_code required" }, 400);
 
     const admin = createClient(supabaseUrl, serviceKey);
     let plan: any = null;
@@ -43,7 +45,28 @@ Deno.serve(async (req) => {
     let amountCharged = 0;
     let amountUsd = 0;
 
-    if (isRenewal) {
+    if (isAdditionalArtist) {
+      const artistName = String(additional_artist?.name || "").trim();
+      const artistEmail = String(additional_artist?.email || "").trim().toLowerCase();
+      const artistPhone = String(additional_artist?.phone || "").trim();
+      if (artistName.length < 1 || artistName.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(artistEmail)) return json({ error: "Enter a valid artist name and email address." }, 400);
+      if (artistEmail === String(email).toLowerCase()) return json({ error: "Use a unique email address for the additional artist." }, 400);
+      const { data: activeSub, error: activeSubErr } = await admin.from("subscriptions")
+        .select("id,end_date,status,plans(code)").eq("user_id", userId).eq("status", "active")
+        .gt("end_date", new Date().toISOString()).order("end_date", { ascending: false }).limit(1).maybeSingle();
+      if (activeSubErr) return json({ error: "Could not verify your subscription." }, 500);
+      if (!activeSub || activeSub.plans?.code !== "annual") return json({ error: "Additional artists require an active 1 Artist Annual plan. Unlimited Artists subscribers do not need this add-on." }, 409);
+      const { data: duplicate, error: duplicateErr } = await admin.from("additional_artists").select("id")
+        .eq("user_id", userId).eq("email", artistEmail).maybeSingle();
+      if (duplicateErr) return json({ error: "Could not check the artist roster." }, 500);
+      if (duplicate) return json({ error: "This artist email is already on your roster." }, 409);
+      const { data: annualPlan, error: annualErr } = await admin.from("plans").select("id")
+        .eq("code", "annual").eq("is_active", true).maybeSingle();
+      if (annualErr || !annualPlan) return json({ error: "Annual plan configuration is unavailable." }, 500);
+      plan = { id: annualPlan.id, code: "annual", name: "Additional artist" };
+      currency = "NGN"; amountCharged = 10000; amountUsd = 0; fxRate = 1;
+      additionalArtistMeta = { name: artistName, email: artistEmail, phone: artistPhone || null };
+    } else if (isRenewal) {
       // Renewal is deliberately limited to subscriptions that are paused or expired.
       const { data: existingSub, error: subErr } = await admin
         .from("subscriptions").select("*").eq("user_id", userId)
@@ -103,7 +126,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const txRef = `${isRenewal ? "MDH-RENEW" : "MDH"}-${userId.slice(0, 8)}-${Date.now()}`;
+    const txRef = `${isAdditionalArtist ? "MDH-ARTIST" : isRenewal ? "MDH-RENEW" : "MDH"}-${userId.slice(0, 8)}-${Date.now()}`;
 
     // Persist payment as pending
     const { error: payErr } = await admin.from("payments").insert({
@@ -116,7 +139,7 @@ Deno.serve(async (req) => {
       fx_rate: fxRate,
       status: "pending",
       customer_email: email,
-      raw_response: { checkout_meta: { is_renewal: isRenewal } },
+      raw_response: { checkout_meta: { is_renewal: isRenewal, is_additional_artist: isAdditionalArtist, additional_artist: additionalArtistMeta } },
     });
     if (payErr) {
       console.error("payment insert", payErr);
@@ -131,12 +154,12 @@ Deno.serve(async (req) => {
       amount: amountCharged,
       currency,
       redirect_url: redirectUrl,
-      payment_options: "card,banktransfer,ussd,mobilemoney,account",
+      payment_options: "card,banktransfer,ussd,account",
       customer: { email, name: email.split("@")[0] },
-      meta: { user_id: userId, plan_id: plan.id, plan_code: plan.code, auto_renew, is_renewal: isRenewal },
+      meta: { user_id: userId, plan_id: plan.id, plan_code: plan.code, auto_renew, is_renewal: isRenewal, is_additional_artist: isAdditionalArtist },
       customizations: {
         title: "MALPINOHdistro",
-        description: isRenewal ? "3-month subscription renewal" : `${plan.name} subscription`,
+        description: isAdditionalArtist ? "Additional artist activation" : isRenewal ? "3-month subscription renewal" : `${plan.name} subscription`,
         logo: "https://malpinohdistro.com.ng/lovable-uploads/e567dcac-3939-45da-9177-42729283dcd9.png",
       },
     };
