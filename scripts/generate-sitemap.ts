@@ -3,7 +3,7 @@ import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { blogPosts } from '../src/data/blogPosts';
 
-const BASE_URL = 'https://malpinohdistro.com.ng';
+const BASE_URL = 'https://www.malpinohdistro.com.ng';
 
 interface SitemapEntry {
   path: string;
@@ -20,12 +20,12 @@ const entries: SitemapEntry[] = [
   { path: '/artists', changefreq: 'monthly', priority: '0.9' },
   { path: '/pricing', changefreq: 'monthly', priority: '0.9' },
   { path: '/contact', changefreq: 'monthly', priority: '0.8' },
+  { path: '/download-app', changefreq: 'monthly', priority: '0.6' },
   { path: '/blog', changefreq: 'weekly', priority: '0.8' },
   { path: '/resources', changefreq: 'weekly', priority: '0.7' },
   { path: '/resources/marketing-guide', changefreq: 'monthly', priority: '0.6' },
   { path: '/faq', changefreq: 'monthly', priority: '0.7' },
   { path: '/partners', changefreq: 'monthly', priority: '0.6' },
-  { path: '/auth', changefreq: 'monthly', priority: '0.5' },
   { path: '/terms', changefreq: 'yearly', priority: '0.3' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
   { path: '/copyright', changefreq: 'yearly', priority: '0.3' },
