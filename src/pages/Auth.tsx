@@ -465,6 +465,7 @@ const Auth = () => {
   };
 
   const handleBack2FA = () => {
+    sessionStorage.removeItem('malpinoh_password_2fa_flow');
     if (pendingSession?.oauth) sessionStorage.removeItem('malpinoh_oauth_2fa_pending');
     setNeedsTwoFactor(false);
     setShowRecovery(false);
@@ -477,6 +478,7 @@ const Auth = () => {
   };
 
   const handleRecoverySuccess = () => {
+    sessionStorage.removeItem('malpinoh_password_2fa_flow');
     if (pendingSession?.oauth) sessionStorage.removeItem('malpinoh_oauth_2fa_pending');
     setShowRecovery(false);
     setNeedsTwoFactor(false);
