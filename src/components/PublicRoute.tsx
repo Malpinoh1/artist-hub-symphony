@@ -13,6 +13,12 @@ const PublicRoute = ({ children, redirectTo = '/dashboard' }: PublicRouteProps) 
   const [searchParams] = useSearchParams();
   const next = searchParams.get('next');
   const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+  // Password sign-in temporarily creates a Supabase session before the email OTP
+  // challenge is shown. Keep the login page mounted until that flow is resolved.
+  const awaitingSecondFactor = typeof window !== 'undefined' &&
+    sessionStorage.getItem('malpinoh_password_2fa_flow') === '1';
+
+  if (awaitingSecondFactor) return <>{children}</>;
 
   if (isLoading || (user && roleLoading)) {
     return (
