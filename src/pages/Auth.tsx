@@ -24,6 +24,7 @@ import { supabase } from '../integrations/supabase/client';
 import { useToast } from '../hooks/use-toast';
 import { sendWelcomeEmail } from '../services/emailService';
 import { storePendingReferral, claimPendingReferral } from '../services/collectiveReferralService';
+import { COUNTRIES } from '../lib/countries';
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -44,6 +45,7 @@ const Auth = () => {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [countryOfResidence, setCountryOfResidence] = useState('');
   const [instagramUrl, setInstagramUrl] = useState('');
   const [tiktokUrl, setTiktokUrl] = useState('');
   const [facebookUrl, setFacebookUrl] = useState('');
@@ -136,8 +138,8 @@ const Auth = () => {
     setError('');
     
     // Validation
-    if (!email || !password || !fullName || !phoneNumber.trim()) {
-      setError("Please fill in all required fields, including your phone number.");
+    if (!email || !password || !fullName || !phoneNumber.trim() || !countryOfResidence) {
+      setError("Please fill in all required fields, including your phone number and country of residence.");
       return;
     }
 
@@ -192,6 +194,7 @@ const Auth = () => {
             account_type: accountType,
             email_opt_in: emailOptIn,
             phone_number: phoneNumber.trim(),
+            country_of_residence: countryOfResidence,
             instagram_url: instagramUrl.trim(),
             tiktok_url: tiktokUrl.trim(),
             facebook_url: facebookUrl.trim(),
@@ -602,6 +605,13 @@ const Auth = () => {
                     <div className="mb-5">
                       <label htmlFor="phoneNumber" className="block text-sm font-medium text-black mb-1">Phone Number *</label>
                       <input id="phoneNumber" type="tel" autoComplete="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required disabled={loading} placeholder="+234 800 000 0000" className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div className="mb-5">
+                      <label htmlFor="countryOfResidence" className="block text-sm font-medium text-black mb-1">Country of Residence *</label>
+                      <select id="countryOfResidence" value={countryOfResidence} onChange={(e) => setCountryOfResidence(e.target.value)} required disabled={loading} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Select your country or region</option>
+                        {COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}
+                      </select>
                     </div>
                     <div className="mb-5">
                       <p className="text-sm font-semibold text-gray-900 mb-1">Social profiles <span className="font-normal text-gray-500">(optional)</span></p>
