@@ -382,6 +382,18 @@ const Auth = () => {
     // Attribute any pending Collective referral to this account (server-side, idempotent).
     await claimPendingReferral();
 
+    // Existing artist and label accounts must complete the new required profile fields.
+    const { data: requiredProfile, error: requiredProfileError } = await supabase
+      .from('profiles')
+      .select('phone_number,country_of_residence')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (requiredProfileError) throw requiredProfileError;
+    if (!requiredProfile?.phone_number?.trim() || !requiredProfile?.country_of_residence?.trim()) {
+      navigate('/settings?complete-profile=required');
+      return;
+    }
+
     if (nextParam) {
       navigate(nextParam);
       return;
