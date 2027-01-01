@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "postbuild": "tsx scripts/prerender-public-pages.ts",
+    "postbuild": "tsx scripts/prerender-public-pages.ts && tsx scripts/prerender-labels.ts",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
