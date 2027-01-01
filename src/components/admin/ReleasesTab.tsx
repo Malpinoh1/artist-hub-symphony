@@ -8,11 +8,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { MoreVertical, Pencil, Barcode, BarChart, Link, Trash2, Plus, Download, User, Eye, Image, Music, FileDown } from 'lucide-react';
+import { MoreVertical, Pencil, Barcode, BarChart, Link, Trash2, Plus, Download, User, Eye, Image, Music, FileDown, Mail } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from '@/components/ui/button';
 import { Release, updateReleaseStatus, updateReleaseIdentifiers, updateReleaseArtistName } from '@/services/adminService';
-import { deleteReleases } from '@/services/admin/releaseService';
+import { deleteReleases, resendReleaseCorrectionEmail } from '@/services/admin/releaseService';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import {
@@ -76,6 +76,7 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
   const [streamingLinks, setStreamingLinks] = useState<StreamingLink[]>([]);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [updating, setUpdating] = useState(false);
+  const [resendingCorrectionId, setResendingCorrectionId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [releaseToDelete, setReleaseToDelete] = useState<Release | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -159,6 +160,23 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
       toast.error('An error occurred while updating status');
     } finally {
       setUpdating(false);
+    }
+  };
+
+  const handleResendCorrectionEmail = async (release: Release) => {
+    if (resendingCorrectionId) return;
+    setResendingCorrectionId(release.id);
+    try {
+      const result = await resendReleaseCorrectionEmail(release.id);
+      if (result.success) {
+        toast.success(`Correction email accepted by the email service for ${result.recipient}`);
+      } else {
+        toast.error(result.error?.message || 'Could not resend correction email');
+      }
+    } catch (error) {
+      toast.error('Could not resend correction email');
+    } finally {
+      setResendingCorrectionId(null);
     }
   };
 
@@ -642,6 +660,16 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
                     <DropdownMenuItem onClick={() => openArtistNameDialog(release)}>
                       <User className="mr-2 h-4 w-4" /> Edit Artist Name
                     </DropdownMenuItem>
+                    {release.status === 'ChangesRequested' && (
+                      <DropdownMenuItem onClick={() => handleResendCorrectionEmail(release)} disabled={resendingCorrectionId === release.id}>
+                        <Mail className="mr-2 h-4 w-4" /> {resendingCorrectionId === release.id ? 'Sending...' : 'Resend Correction Email'}
+                      </DropdownMenuItem>
+                    )}
+                    {release.status === 'ChangesRequested' && (
+                      <DropdownMenuItem onClick={() => handleResendCorrectionEmail(release)} disabled={resendingCorrectionId === release.id}>
+                        <Mail className="mr-2 h-4 w-4" /> {resendingCorrectionId === release.id ? 'Sending...' : 'Resend Correction Email'}
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => openDeleteDialog(release)} className="text-red-600 focus:text-red-600">
                       <Trash2 className="mr-2 h-4 w-4" /> Delete Release
