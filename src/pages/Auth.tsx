@@ -57,6 +57,7 @@ const Auth = () => {
   const [needsTwoFactor, setNeedsTwoFactor] = useState(false);
   const [showRecovery, setShowRecovery] = useState(false);
   const [pendingSession, setPendingSession] = useState<any>(null);
+  const [verifiedTwoFactorEmail, setVerifiedTwoFactorEmail] = useState<string | null>(null);
   const [notification, setNotification] = useState<{
     show: boolean;
     type: 'success' | 'error' | 'info';
@@ -307,21 +308,26 @@ const Auth = () => {
           .eq('user_id', data.user.id)
           .maybeSingle();
 
-        if (profileError && profileError.code !== 'PGRST116') {
-          console.error('Error fetching profile for 2FA check:', profileError);
-        }
+        if (profileError) throw profileError;
 
-        if (profile?.two_factor_enabled) {
-          // Sign out immediately; do NOT keep password in memory.
-          // User must complete 2FA via the verify-2fa edge function (looks up by email).
+        if (profile?.two_factor_enabled && verifiedTwoFactorEmail !== email.trim().toLowerCase()) {
+          // Password was validated by Supabase. Issue the email OTP before clearing the
+          // temporary password-authenticated session so the user cannot enter the app yet.
+          const { data: challenge, error: sendError } = await supabase.functions.invoke('email-2fa-send', {
+            body: { purpose: 'login' },
+          });
+          if (sendError) throw sendError;
+          if (!challenge?.success || !challenge?.challengeId) {
+            throw new Error(challenge?.error || 'Could not send your email verification code.');
+          }
           await supabase.auth.signOut();
-          setPendingSession({ email });
+          setPendingSession({ email: email.trim().toLowerCase(), challengeId: challenge.challengeId });
           setNeedsTwoFactor(true);
           setLoading(false);
           return;
         }
 
-        // Complete login without 2FA
+        if (profile?.two_factor_enabled) setVerifiedTwoFactorEmail(null);
         await completeLogin(data.user);
       }
     } catch (error: any) {
@@ -375,11 +381,13 @@ const Auth = () => {
 
 
   const handle2FAVerificationSuccess = async () => {
-    // After 2FA succeeds, ask user to re-enter password (no password stored).
+    // The user must re-enter the password after OTP verification. This creates a
+    // fresh authenticated session only after both factors have been proven.
+    setVerifiedTwoFactorEmail(pendingSession?.email || email.trim().toLowerCase());
     setNeedsTwoFactor(false);
     setPendingSession(null);
     setPassword('');
-    showNotification('success', '2FA verified', 'Please sign in again to complete login.');
+    showNotification('success', 'Email verified', 'Enter your password again to complete sign-in.');
   };
 
   const handleBack2FA = () => {
@@ -434,13 +442,14 @@ const Auth = () => {
                     onVerificationSuccess={handle2FAVerificationSuccess}
                     onBack={handleBack2FA}
                     userEmail={pendingSession?.email || email}
+                    challengeId={pendingSession?.challengeId || ''}
                   />
                   <button
                     type="button"
                     onClick={handleShowRecovery}
                     className="w-full text-sm text-muted-foreground hover:text-foreground underline text-center py-2"
                   >
-                    Lost access to your authenticator app?
+                    Can't access your email?
                   </button>
                 </div>
               ) : showRecovery ? (
