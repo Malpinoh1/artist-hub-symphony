@@ -2122,6 +2122,11 @@ export type Database = {
           email_opt_in: boolean | null
           full_name: string
           id: string
+          phone_number: string | null
+          country_of_residence: string | null
+          instagram_url: string | null
+          tiktok_url: string | null
+          facebook_url: string | null
           marketing_emails: boolean | null
           two_factor_enabled: boolean | null
           two_factor_recovery_code: string | null
@@ -2144,6 +2149,11 @@ export type Database = {
           email_opt_in?: boolean | null
           full_name: string
           id: string
+          phone_number?: string | null
+          country_of_residence?: string | null
+          instagram_url?: string | null
+          tiktok_url?: string | null
+          facebook_url?: string | null
           marketing_emails?: boolean | null
           two_factor_enabled?: boolean | null
           two_factor_recovery_code?: string | null
@@ -2166,6 +2176,11 @@ export type Database = {
           email_opt_in?: boolean | null
           full_name?: string
           id?: string
+          phone_number?: string | null
+          country_of_residence?: string | null
+          instagram_url?: string | null
+          tiktok_url?: string | null
+          facebook_url?: string | null
           marketing_emails?: boolean | null
           two_factor_enabled?: boolean | null
           two_factor_recovery_code?: string | null
