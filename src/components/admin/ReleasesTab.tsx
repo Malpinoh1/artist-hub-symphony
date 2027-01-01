@@ -143,7 +143,10 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
         onReleaseUpdate(selectedRelease.id, selectedStatus, result.data);
         if (selectedStatus === 'Approved') toast.success('Release approved and artist notified via email');
         else if (selectedStatus === 'Rejected') toast.success('Release rejected and artist notified via email');
-        else if (selectedStatus === 'ChangesRequested') toast.success('Correction request sent and artist notified by email');
+        else if (selectedStatus === 'ChangesRequested') {
+          if (result.correctionEmailSent) toast.success('Correction request sent and artist notified by email');
+          else toast.warning('Correction request saved, but the artist email could not be confirmed. Check the email service and artist address.');
+        }
         else toast.success(`Release status updated to ${selectedStatus}`);
         setStatusDialogOpen(false);
         setSelectedRelease(null);
