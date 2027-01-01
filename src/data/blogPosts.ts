@@ -5,6 +5,8 @@
 
 export interface BlogPost {
   slug: string;
+  featuredImage: string;
+  imageAlt: string;
   title: string;
   excerpt: string;
   author: string;
@@ -19,6 +21,8 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'how-music-distribution-works',
+    featuredImage: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=85',
+    imageAlt: 'Professional music recording studio with mixing equipment',
     title: 'How music distribution actually works for independent artists',
     excerpt:
       'From upload to store delivery and royalty reporting — a plain-English walkthrough of the release journey and where MALPINOHDISTRO fits in.',
@@ -64,6 +68,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'understanding-royalties-and-splits',
+    featuredImage: 'https://images.unsplash.com/photo-1461360228754-6e81c478b882?auto=format&fit=crop&w=1200&q=85',
+    imageAlt: 'Vinyl records representing music royalties and catalogue ownership',
     title: 'Understanding streaming royalties, splits and statements',
     excerpt:
       'What the numbers on your earnings page mean, why reporting lags, and how royalty splits keep collaborations clean.',
@@ -100,6 +106,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'release-checklist-before-you-submit',
+    featuredImage: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=85',
+    imageAlt: 'Recording artist preparing a music release in a studio',
     title: 'The release checklist to run before you hit submit',
     excerpt:
       'A practical pre-flight list — artwork, metadata, timing, stores and rights — that prevents most store rejections and delays.',
@@ -141,6 +149,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'growing-an-audience-after-release-day',
+    featuredImage: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85',
+    imageAlt: 'Live music audience at a concert',
     title: 'Growing an audience after release day',
     excerpt:
       'Release day is the start, not the finish. How to use your analytics, catalogue and platform profiles to keep momentum.',
