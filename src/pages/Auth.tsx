@@ -43,6 +43,11 @@ const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [tiktokUrl, setTiktokUrl] = useState('');
+  const [facebookUrl, setFacebookUrl] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [accountType, setAccountType] = useState<'artist' | 'label'>('artist');
   const [emailOptIn, setEmailOptIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -114,9 +119,24 @@ const Auth = () => {
     setError('');
     
     // Validation
-    if (!email || !password || !fullName) {
-      setError("Please fill in all required fields");
+    if (!email || !password || !fullName || !phoneNumber.trim()) {
+      setError("Please fill in all required fields, including your phone number.");
       return;
+    }
+
+    if (!termsAccepted) {
+      setError('Please accept the Terms of Service and Privacy Policy to create an account.');
+      return;
+    }
+    const socialUrls = [instagramUrl, tiktokUrl, facebookUrl].filter(Boolean);
+    for (const value of socialUrls) {
+      try {
+        const parsed = new URL(/^https?:\\/\\//i.test(value) ? value : 'https://' + value);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid URL');
+      } catch {
+        setError('Please enter valid social profile URLs.');
+        return;
+      }
     }
 
     if (password.length < 6) {
@@ -154,6 +174,12 @@ const Auth = () => {
             full_name: fullName,
             account_type: accountType,
             email_opt_in: emailOptIn,
+            phone_number: phoneNumber.trim(),
+            instagram_url: instagramUrl.trim(),
+            tiktok_url: tiktokUrl.trim(),
+            facebook_url: facebookUrl.trim(),
+            terms_accepted: termsAccepted,
+            privacy_policy_accepted: termsAccepted,
           }
         }
       });
@@ -506,6 +532,20 @@ const Auth = () => {
                         />
                       </div>
                     </div>
+                    <div className="mb-5">
+                      <label htmlFor="phoneNumber" className="block text-sm font-medium text-black mb-1">Phone Number *</label>
+                      <input id="phoneNumber" type="tel" autoComplete="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required disabled={loading} placeholder="+234 800 000 0000" className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div className="mb-5">
+                      <p className="text-sm font-semibold text-gray-900 mb-1">Social profiles <span className="font-normal text-gray-500">(optional)</span></p>
+                      <p className="text-xs text-gray-500 mb-3">Add your public artist or label profile links so our team can identify and connect with you.</p>
+                      <label htmlFor="instagramUrl" className="block text-xs font-medium text-gray-700 mb-1">Instagram URL</label>
+                      <input id="instagramUrl" type="url" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} disabled={loading} placeholder="https://www.instagram.com/yourhandle" className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md" />
+                      <label htmlFor="tiktokUrl" className="block text-xs font-medium text-gray-700 mb-1">TikTok URL</label>
+                      <input id="tiktokUrl" type="url" value={tiktokUrl} onChange={(e) => setTiktokUrl(e.target.value)} disabled={loading} placeholder="https://www.tiktok.com/@yourhandle" className="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md" />
+                      <label htmlFor="facebookUrl" className="block text-xs font-medium text-gray-700 mb-1">Facebook URL</label>
+                      <input id="facebookUrl" type="url" value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} disabled={loading} placeholder="https://www.facebook.com/yourprofile" className="w-full px-3 py-2 border border-gray-300 rounded-md" />
+                    </div>
                     </>
                   )}
                   
@@ -567,7 +607,16 @@ const Auth = () => {
                     )}
                   </div>
                   
-                  {/* Email Opt-In Checkbox - Only show on signup */}
+                  {!isLogin && (
+                    <div className="mb-5 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-1 w-4 h-4" disabled={loading} required />
+                        <span className="text-sm text-gray-700">I have read and agree to the <a href="/terms" target="_blank" rel="noreferrer" className="text-blue-600 underline">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="text-blue-600 underline">Privacy Policy</a>. *</span>
+                      </label>
+                    </div>
+                  )}
+
+                  {/* Optional marketing consent - independent of required legal acceptance */}
                   {!isLogin && (
                     <div className="mb-6">
                       <label className="flex items-start gap-3 cursor-pointer">
