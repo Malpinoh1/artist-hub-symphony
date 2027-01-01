@@ -30,7 +30,7 @@ const MarketingOptInPopup: React.FC<MarketingOptInPopupProps> = ({
       const { error } = await supabase
         .from('profiles')
         .update({ marketing_emails: true })
-        .eq('id', session.user.id);
+        .eq('user_id', session.user.id);
 
       if (error) throw error;
 
@@ -98,10 +98,10 @@ const MarketingOptInPopup: React.FC<MarketingOptInPopupProps> = ({
             <Mail className="w-8 h-8 text-blue-600" />
           </div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            Stay Connected with MALPINOHdistro
+            Stay Connected with MALPINOHDISTRO LTD
           </h2>
           <p className="text-gray-600 text-sm">
-            Get the latest updates about new features, industry insights, and exclusive opportunities for artists.
+            Choose whether to receive optional marketing emails. You can reject them and still receive essential account, security and release notifications.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ const MarketingOptInPopup: React.FC<MarketingOptInPopupProps> = ({
                 Secure & Professional Delivery
               </p>
               <p className="text-blue-700 text-xs mt-1">
-                All emails are delivered with SSL encryption and proper authentication to ensure they reach your inbox, not spam folder.
+                Your choice is optional and can be changed later in your account settings. It does not affect essential service emails.
               </p>
             </div>
           </div>
@@ -125,7 +125,7 @@ const MarketingOptInPopup: React.FC<MarketingOptInPopupProps> = ({
             disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700"
           >
-            {loading ? 'Updating...' : 'Yes, keep me updated'}
+            {loading ? 'Updating...' : 'Accept marketing emails'}
           </Button>
           
           <Button 
@@ -134,11 +134,19 @@ const MarketingOptInPopup: React.FC<MarketingOptInPopupProps> = ({
             variant="outline"
             className="w-full"
           >
-            {loading ? 'Updating...' : 'No thanks, just notifications'}
+            {loading ? 'Updating...' : 'Reject marketing emails'}
           </Button>
         </div>
 
-        <p className="text-xs text-gray-500 text-center mt-4">
+        <a
+          href="https://www.tiktok.com/@malpinoh_"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-100"
+        >
+          Follow MALPINOHDISTRO LTD on TikTok
+        </a>
+        <p className="text-xs text-gray-500 text-center mt-3">
           You can change this preference anytime in your account settings.
         </p>
       </div>
