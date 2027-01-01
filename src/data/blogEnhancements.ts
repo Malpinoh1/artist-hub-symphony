@@ -259,7 +259,7 @@ export const blogEnhancements: Record<string, BlogEnhancement> = {
   "what-is-a-upc-code-in-music": {
     "inlineImages": [
       {
-        "src": "https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1100&q=82",
+        "src": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1100&q=82",
         "alt": "Abstract barcode and product identification graphic",
         "caption": "A release-level barcode identifies a package such as a single, EP or album.",
         "afterSection": 1
@@ -285,7 +285,7 @@ export const blogEnhancements: Record<string, BlogEnhancement> = {
         "afterSection": 3
       },
       {
-        "url": "https://www.gs1.org/standards/id-keys/gtin",
+        "url": "https://www2.gs1.org/standards/id-keys/gtin",
         "label": "GS1: Global Trade Item Number (GTIN)",
         "kind": "external",
         "afterSection": 1
@@ -375,7 +375,7 @@ export const blogEnhancements: Record<string, BlogEnhancement> = {
         "afterSection": 1
       },
       {
-        "url": "https://support.apple.com/guide/itunesconnect/welcome/web",
+        "url": "https://help.apple.com/itc/musicstyleguide/en.lproj/static.html",
         "label": "Apple media delivery and account resources",
         "kind": "external",
         "afterSection": 2
