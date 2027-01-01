@@ -131,7 +131,7 @@ const Auth = () => {
     const socialUrls = [instagramUrl, tiktokUrl, facebookUrl].filter(Boolean);
     for (const value of socialUrls) {
       try {
-        const parsed = new URL(/^https?:\\/\\//i.test(value) ? value : 'https://' + value);
+        const parsed = new URL((value.startsWith('http://') || value.startsWith('https://')) ? value : 'https://' + value);
         if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid URL');
       } catch {
         setError('Please enter valid social profile URLs.');
@@ -340,6 +340,16 @@ const Auth = () => {
   
   const completeLogin = async (user: any) => {
     showNotification('success', 'Welcome Back!', 'Successfully signed in to your account.');
+
+    // Apply an optional marketing choice made before email confirmation, if present.
+    const pendingMarketingChoice = localStorage.getItem('malpinoh_marketing_choice');
+    if (pendingMarketingChoice === 'accepted' || pendingMarketingChoice === 'rejected') {
+      const { error: preferenceError } = await supabase.from('profiles')
+        .update({ marketing_emails: pendingMarketingChoice === 'accepted', email_opt_in: pendingMarketingChoice === 'accepted' })
+        .eq('user_id', user.id);
+      if (!preferenceError) localStorage.removeItem('malpinoh_marketing_choice');
+      else console.warn('Could not apply saved marketing preference:', preferenceError);
+    }
 
     // Attribute any pending Collective referral to this account (server-side, idempotent).
     await claimPendingReferral();
