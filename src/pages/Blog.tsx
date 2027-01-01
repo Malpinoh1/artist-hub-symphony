@@ -46,7 +46,7 @@ const Blog = () => {
         <Navbar />
 
         <main className="pt-24 pb-16">
-          <div className="container mx-auto px-4 max-w-5xl">
+          <div className="container mx-auto px-4 max-w-6xl">
             <header className="text-center mb-12">
               <p className="text-xs font-semibold tracking-[0.2em] text-primary mb-3">RESOURCES</p>
               <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
@@ -58,9 +58,9 @@ const Blog = () => {
               </p>
             </header>
 
-            <div className="grid gap-6">
+            <div className="grid gap-6 md:grid-cols-2">
               {posts.map((post) => (
-                <article key={post.slug} className="glass-card p-6 md:p-8">
+                <article key={post.slug} className="glass-card h-full p-5 md:p-6 flex flex-col">
                   <Link to={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}>
                     <img src={post.featuredImage} alt={post.imageAlt} loading="lazy" className="w-full aspect-[16/9] object-cover rounded-xl mb-5" />
                   </Link>
@@ -77,11 +77,11 @@ const Blog = () => {
                     </Link>
                   </h2>
 
-                  <p className="text-muted-foreground text-lg leading-relaxed mb-4">
+                  <p className="text-muted-foreground text-base leading-relaxed mb-5 line-clamp-3">
                     {post.excerpt}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <span className="flex items-center gap-2">
                         <User className="w-4 h-4" />
