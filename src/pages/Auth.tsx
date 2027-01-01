@@ -298,6 +298,9 @@ const Auth = () => {
     }
     
     setLoading(true);
+    // Keep /auth mounted while Supabase briefly establishes the password session.
+    // PublicRoute must not redirect until the second factor has been completed.
+    sessionStorage.setItem('malpinoh_password_2fa_flow', '1');
     
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -306,6 +309,7 @@ const Auth = () => {
       });
       
       if (error) {
+        sessionStorage.removeItem('malpinoh_password_2fa_flow');
         if (error.message.includes('Invalid login credentials')) {
           setError('Invalid email or password. Please check your credentials and try again.');
           showNotification('error', 'Login Failed', 'Please check your email and password.');
@@ -345,7 +349,8 @@ const Auth = () => {
           if (!challenge?.success || !challenge?.challengeId) {
             throw new Error(challenge?.error || 'Could not send your email verification code.');
           }
-          await supabase.auth.signOut();
+          const { error: signOutError } = await supabase.auth.signOut();
+          if (signOutError) throw signOutError;
           setPendingSession({ email: email.trim().toLowerCase(), challengeId: challenge.challengeId });
           setNeedsTwoFactor(true);
           setLoading(false);
@@ -353,11 +358,13 @@ const Auth = () => {
         }
 
         if (profile?.two_factor_enabled) setVerifiedTwoFactorEmail(null);
+        sessionStorage.removeItem('malpinoh_password_2fa_flow');
         await completeLogin(data.user);
       }
     } catch (error: any) {
       // Never leave a password-authenticated session active when the second factor
       // could not be issued or the login flow did not complete.
+      sessionStorage.removeItem('malpinoh_password_2fa_flow');
       await supabase.auth.signOut();
       console.error('Error logging in:', error);
       setError(error.message || "An error occurred during login");
@@ -449,6 +456,7 @@ const Auth = () => {
 
     // The user must re-enter the password after OTP verification. This creates a
     // fresh authenticated session only after both factors have been proven.
+    sessionStorage.removeItem('malpinoh_password_2fa_flow');
     setVerifiedTwoFactorEmail(pendingSession?.email || email.trim().toLowerCase());
     setNeedsTwoFactor(false);
     setPendingSession(null);
