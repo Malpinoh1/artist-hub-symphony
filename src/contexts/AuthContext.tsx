@@ -70,6 +70,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setSession(newSession);
           setUser(newSession.user);
           setIsLoading(false);
+          window.setTimeout(async () => {
+            const { data: requiredProfile } = await supabase.from('profiles')
+              .select('phone_number,country_of_residence').eq('user_id', newSession.user.id).maybeSingle();
+            if (!requiredProfile?.phone_number?.trim() || !requiredProfile?.country_of_residence?.trim()) {
+              window.location.assign('/settings?complete-profile=required');
+            }
+          }, 0);
           return;
         }
         if (markerRaw) sessionStorage.removeItem('malpinoh_oauth_2fa_verified');
@@ -83,7 +90,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           try {
             const { data: profile, error: profileError } = await supabase
               .from('profiles')
-              .select('two_factor_enabled')
+              .select('two_factor_enabled,phone_number,country_of_residence')
               .eq('user_id', oauthSession.user.id)
               .maybeSingle();
             if (profileError) throw profileError;
@@ -114,6 +121,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
               setSession(current.session);
               setUser(current.session.user);
               setIsLoading(false);
+              if (!profile?.phone_number?.trim() || !profile?.country_of_residence?.trim()) {
+                window.location.assign('/settings?complete-profile=required');
+              }
             }
           } catch (error) {
             console.error('OAuth two-factor verification gate failed:', error);
