@@ -396,7 +396,7 @@ export async function sendReleaseChangesRequested(release: Release, user: User, 
     '<div style="padding:28px"><h2>Corrections required for your release</h2>' +
     '<p>Hello ' + escapeHtml(user.name || 'Artist') + ',</p>' +
     '<p>Our review team has checked <strong>' + escapeHtml(release.title) + '</strong> and needs corrections before it can be approved.</p>' +
-    '<div style="background:#fff7e6;border-left:4px solid #d97706;padding:14px"><strong>Admin feedback</strong><p>' + escapeHtml(reason).replace(/\\n/g, '<br>') + '</p></div>' +
+    '<div style="background:#fff7e6;border-left:4px solid #d97706;padding:14px"><strong>Admin feedback</strong><p>' + escapeHtml(reason).replace(/\n/g, '<br>') + '</p></div>' +
     '<p>Open your Artist Hub, update the release information and/or cover artwork, then select <strong>Resubmit for Review</strong>. Your release will automatically return to Pending Review.</p>' +
     '<p>— MALPINOHDISTRO Distribution Team</p></div></div>';
   try {
