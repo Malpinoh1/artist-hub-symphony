@@ -65,6 +65,7 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
           p_artist_response: formData.reason || null
         });
         if (error) throw error;
+        toast({ title: 'Corrections submitted', description: 'Your release is back in Pending Review.' });
       } else if (canEdit) {
         const updateData = { ...formData };
         delete (updateData as any).reason;
@@ -73,7 +74,7 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
 
         toast({
           title: "Success",
-          description: isCorrectionRequested ? "Corrections submitted. Your release is back in Pending Review." : "Release updated successfully"
+          description: "Release updated successfully"
         });
       } else {
         // Create edit request for approved releases
