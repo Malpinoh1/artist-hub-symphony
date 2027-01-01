@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { blogPosts } from '../src/data/blogPosts';
+import { blogEnhancements } from '../src/data/blogEnhancements';
 
 const dist = resolve(process.cwd(), 'dist');
 const shell = await readFile(resolve(dist, 'index.html'), 'utf8');
@@ -65,7 +66,16 @@ for (const page of pages) {
 
 for (const post of blogPosts) {
   const path = '/blog/' + post.slug;
-  const body = `<header><p class="eyebrow">${esc(post.category)} · ${esc(post.readTime)}</p><img src="${esc(post.featuredImage)}" alt="${esc(post.imageAlt)}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:22px 0"><h1>${esc(post.title)}</h1><p class="lead">${esc(post.excerpt)}</p><p>By ${esc(post.author)} · <time datetime="${esc(post.date)}">${esc(post.date)}</time></p></header><article>${post.body.map(section => (section.heading ? '<h2>'+esc(section.heading)+'</h2>' : '') + section.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')).join('')}</article><section class="panel"><h2>Continue exploring</h2><p><a href="/blog">All articles</a> · <a href="/distribution">How distribution works</a> · <a href="/pricing">Pricing</a></p></section>${nav}`;
+  const enhancement = blogEnhancements[post.slug];
+  const articleSections = post.body.map((section, index) => {
+    const images = (enhancement?.inlineImages ?? []).filter((image) => image.afterSection === index)
+      .map((image) => `<figure style="margin:28px 0"><img src="${esc(image.src)}" alt="${esc(image.alt)}" loading="lazy" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px"><figcaption style="font-size:14px;color:#777;margin-top:8px">${esc(image.caption)}</figcaption></figure>`).join('');
+    const links = (enhancement?.resources ?? []).filter((resource) => resource.afterSection === index)
+      .map((resource) => `<li><a href="${esc(resource.url)}"${resource.kind === 'external' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(resource.label)}${resource.kind === 'external' ? ' ↗' : ''}</a></li>`).join('');
+    const resourceBlock = links ? `<aside><h3>Useful resources</h3><ul>${links}</ul></aside>` : '';
+    return (section.heading ? '<h2>'+esc(section.heading)+'</h2>' : '') + section.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('') + images + resourceBlock;
+  }).join('');
+  const body = `<header><p class="eyebrow">${esc(post.category)} · ${esc(post.readTime)}</p><img src="${esc(post.featuredImage)}" alt="${esc(post.imageAlt)}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:22px 0"><h1>${esc(post.title)}</h1><p class="lead">${esc(post.excerpt)}</p><p>By ${esc(post.author)} · <time datetime="${esc(post.date)}">${esc(post.date)}</time></p></header><article>${articleSections}</article><section class="panel"><h2>Continue exploring</h2><p><a href="/blog">All articles</a> · <a href="/distribution">How distribution works</a> · <a href="/pricing">Pricing</a></p></section>${nav}`
   const schema = {'@context':'https://schema.org','@type':'BlogPosting','headline':post.title,'description':post.excerpt,'datePublished':post.date,'dateModified':post.updated ?? post.date,'author':{'@type':'Organization','name':post.author},'publisher':{'@type':'Organization','name':'MALPINOHDISTRO'},'mainEntityOfPage':base+path,'articleSection':post.category,'image':post.featuredImage,'inLanguage':'en'};
   const file = resolve(dist, 'blog', post.slug, 'index.html');
   await mkdir(resolve(file, '..'), { recursive: true });
