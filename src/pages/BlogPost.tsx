@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import Seo from '@/components/seo/Seo';
 import { COMPANY } from '@/lib/site';
 import { getPostBySlug, blogPosts } from '@/data/blogPosts';
+import { blogEnhancements } from '@/data/blogEnhancements';
 import { Calendar, User, Clock, ArrowLeft, Eye, Share2, MessageCircle, Copy, Check } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -125,6 +126,7 @@ const BlogPost = () => {
     .filter((p) => p.slug !== post.slug)
     .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category))
     .slice(0, 3);
+  const enhancement = blogEnhancements[post.slug];
   const published = new Date(post.date).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
@@ -205,7 +207,7 @@ const BlogPost = () => {
 
               <div className="space-y-8">
                 {post.body.map((section, i) => (
-                  <section key={i}>
+                  <section key={i} className="space-y-5">
                     {section.heading && (
                       <h2 className="text-2xl font-semibold mb-3">{section.heading}</h2>
                     )}
@@ -216,6 +218,28 @@ const BlogPost = () => {
                         </p>
                       ))}
                     </div>
+                    {enhancement?.inlineImages.filter((image) => image.afterSection === i).map((image) => (
+                      <figure key={image.src} className="my-7 overflow-hidden rounded-2xl border border-border/60">
+                        <img src={image.src} alt={image.alt} loading="lazy" className="w-full aspect-[16/9] object-cover" />
+                        <figcaption className="px-4 py-3 text-sm text-muted-foreground">{image.caption}</figcaption>
+                      </figure>
+                    ))}
+                    {enhancement?.resources.filter((resource) => resource.afterSection === i).length ? (
+                      <aside className="rounded-xl border border-border/70 bg-card/40 p-4">
+                        <h3 className="mb-3 text-sm font-semibold">Useful resources</h3>
+                        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                          {enhancement.resources.filter((resource) => resource.afterSection === i).map((resource) => (
+                            <li key={resource.url}>
+                              {resource.kind === 'internal' ? (
+                                <Link to={resource.url} className="text-primary underline underline-offset-4 hover:opacity-80">{resource.label}</Link>
+                              ) : (
+                                <a href={resource.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4 hover:opacity-80">{resource.label} ↗</a>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </aside>
+                    ) : null}
                   </section>
                 ))}
               </div>
