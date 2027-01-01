@@ -146,12 +146,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     });
 
     // A slow initial session lookup must not overwrite a newer auth event.
-    supabase.auth.getSession().then(({ data: { session: existingSession }, error }) => {
+    supabase.auth.getSession().then(async ({ data: { session: existingSession }, error }) => {
       if (!active || receivedAuthEvent) return;
       if (error) console.warn('Could not restore authentication session:', error.message);
       setSession(existingSession);
       setUser(existingSession?.user ?? null);
       setIsLoading(false);
+
+      // Also prompt users who were already signed in when this requirement was introduced.
+      if (existingSession?.user && window.location.pathname !== '/settings') {
+        const { data: requiredProfile, error: profileError } = await supabase.from('profiles')
+          .select('phone_number,country_of_residence')
+          .eq('user_id', existingSession.user.id)
+          .maybeSingle();
+        if (profileError) {
+          console.warn('Could not check required account details:', profileError.message);
+          return;
+        }
+        if (!requiredProfile?.phone_number?.trim() || !requiredProfile?.country_of_residence?.trim()) {
+          window.location.assign('/settings?complete-profile=required');
+        }
+      }
     }).catch((error) => {
       if (!active || receivedAuthEvent) return;
       console.error('Could not restore authentication session:', error);
