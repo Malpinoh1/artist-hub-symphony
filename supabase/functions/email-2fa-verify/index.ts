@@ -35,8 +35,11 @@ Deno.serve(async (req) => {
     if (!valid) return json({ error: "Invalid or expired verification code." }, 400);
 
     if (purpose === "enable") {
-      const { error: updateError } = await admin.from("profiles").update({ two_factor_enabled: true, two_factor_secret: null, backup_codes: [] }).eq("user_id", challenge.user_id);
+      const { data: updatedProfile, error: updateError } = await admin.from("profiles")
+        .update({ two_factor_enabled: true, two_factor_secret: null, backup_codes: [] })
+        .eq("user_id", challenge.user_id).select("user_id").maybeSingle();
       if (updateError) throw updateError;
+      if (!updatedProfile) throw new Error("Account profile could not be updated.");
     } else {
       const { data: profile, error: profileError } = await admin.from("profiles").select("two_factor_enabled").eq("user_id", challenge.user_id).maybeSingle();
       if (profileError || !profile?.two_factor_enabled) return json({ error: "Two-factor authentication is no longer enabled." }, 400);
