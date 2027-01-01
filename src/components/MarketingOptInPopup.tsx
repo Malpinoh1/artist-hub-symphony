@@ -25,11 +25,16 @@ const MarketingOptInPopup: React.FC<MarketingOptInPopupProps> = ({
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
+      if (!session?.user) {
+        localStorage.setItem('malpinoh_marketing_choice', 'accepted');
+        toast({ title: 'Preference saved', description: 'Your choice will be applied when you next sign in.' });
+        onClose();
+        return;
+      }
 
       const { error } = await supabase
         .from('profiles')
-        .update({ marketing_emails: true })
+        .update({ marketing_emails: true, email_opt_in: true })
         .eq('user_id', session.user.id);
 
       if (error) throw error;
@@ -56,12 +61,17 @@ const MarketingOptInPopup: React.FC<MarketingOptInPopupProps> = ({
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
+      if (!session?.user) {
+        localStorage.setItem('malpinoh_marketing_choice', 'rejected');
+        toast({ title: 'Preference saved', description: 'Your choice will be applied when you next sign in.' });
+        onClose();
+        return;
+      }
 
       const { error } = await supabase
         .from('profiles')
-        .update({ marketing_emails: false })
-        .eq('id', session.user.id);
+        .update({ marketing_emails: false, email_opt_in: false })
+        .eq('user_id', session.user.id);
 
       if (error) throw error;
 
