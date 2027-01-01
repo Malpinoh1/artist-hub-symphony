@@ -60,6 +60,9 @@ const Blog = () => {
             <div className="grid gap-6">
               {posts.map((post) => (
                 <article key={post.slug} className="glass-card p-6 md:p-8">
+                  <Link to={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}>
+                    <img src={post.featuredImage} alt={post.imageAlt} loading="lazy" className="w-full aspect-[16/9] object-cover rounded-xl mb-5" />
+                  </Link>
                   <div className="flex flex-wrap items-center gap-3 mb-3">
                     <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
                       {post.category}
