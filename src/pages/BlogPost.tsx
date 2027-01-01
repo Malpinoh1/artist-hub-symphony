@@ -13,7 +13,11 @@ const BlogPost = () => {
 
   if (!post) return <Navigate to="/blog" replace />;
 
-  const related = blogPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  // Prioritise articles in the same topic cluster to strengthen useful internal discovery.
+  const related = blogPosts
+    .filter((p) => p.slug !== post.slug)
+    .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category))
+    .slice(0, 3);
   const published = new Date(post.date).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
