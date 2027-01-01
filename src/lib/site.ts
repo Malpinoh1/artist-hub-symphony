@@ -3,7 +3,7 @@
  * structured data and page copy. Only verified information belongs here.
  */
 
-export const SITE_URL = 'https://malpinohdistro.com.ng';
+export const SITE_URL = 'https://www.malpinohdistro.com.ng';
 
 export const COMPANY = {
   name: 'MALPINOHDISTRO',
