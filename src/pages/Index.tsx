@@ -25,33 +25,33 @@ const Index = () => {
   const features = [
     {
       icon: <Globe className="w-6 h-6" />,
-      title: "Global Distribution",
-      description: "Get your music on 150+ streaming platforms worldwide including Spotify, Apple Music, and YouTube Music."
+      title: "Global Music Distribution",
+      description: "Deliver your approved releases to 150+ digital streaming platforms and stores worldwide, including Spotify, Apple Music and YouTube Music."
     },
     {
       icon: <DollarSign className="w-6 h-6" />,
-      title: "Keep 100% Royalties",
-      description: "No hidden fees or commission cuts. Keep all your earnings from streams and downloads."
+      title: "Keep 100% of Your Royalties",
+      description: "Keep 100% of the royalties reported to your account. Your distribution plan and applicable fees are shown transparently before checkout."
     },
     {
       icon: <BarChart3 className="w-6 h-6" />,
-      title: "Advanced Analytics",
-      description: "Track your performance with detailed insights, fan demographics, and streaming statistics."
+      title: "Royalty Reporting & Analytics",
+      description: "Review reported streams, monthly trends, top tracks and best-performing releases using statements received and processed by our team."
     },
     {
       icon: <Shield className="w-6 h-6" />,
-      title: "Content Protection",
-      description: "Comprehensive copyright protection and content ID to safeguard your intellectual property."
+      title: "Release Review & Metadata Checks",
+      description: "Our distribution team reviews metadata, artwork, audio quality, explicit-content details and rights information before delivery."
     },
     {
       icon: <Zap className="w-6 h-6" />,
-      title: "Fast Distribution",
-      description: "Get your music live on platforms within 24-48 hours with our streamlined process."
+      title: "Worldwide Store Delivery",
+      description: "Approved releases are delivered through our distribution partners to digital streaming platforms and stores in your selected territories."
     },
     {
       icon: <Users className="w-6 h-6" />,
-      title: "Team Collaboration",
-      description: "Invite team members and manage multi-user access with role-based permissions."
+      title: "Artist & Label Management",
+      description: "Manage multiple artist accounts, invite team members and organize label workflows with role-based access."
     }
   ];
 
@@ -96,17 +96,16 @@ const Index = () => {
               <div className="space-y-4">
                 <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium">
                   <Star className="w-4 h-4 mr-2 fill-current" />
-                  Trusted by 100+ Artists
+                  For independent artists and record labels
                 </div>
                 
                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold leading-tight">
-                  Distribute Your Music
-                  <span className="block text-gradient">Globally</span>
+                  Global Music Distribution
+                  <span className="block text-gradient">for Artists & Labels</span>
                 </h1>
                 
                 <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed">
-                  Get your music on every major streaming platform worldwide. 
-                  Keep 100% of your royalties with our industry-leading distribution service.
+                  Release your music worldwide through one artist-focused platform. MALPINOHdistro helps independent artists and record labels prepare releases, deliver them to digital stores and track reported royalties.
                 </p>
               </div>
 
@@ -143,15 +142,15 @@ const Index = () => {
               <div className="flex items-center gap-6 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  No upfront costs
+                  Worldwide store delivery
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  Keep 100% royalties
+                  Royalty reporting
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  24/7 support
+                  Artist and label tools
                 </div>
               </div>
             </div>
@@ -218,7 +217,7 @@ const Index = () => {
             Available on <span className="text-gradient">All Major Platforms</span>
           </h2>
           <p className="text-xl text-muted-foreground mb-12 max-w-3xl mx-auto">
-            Reach your audience wherever they listen. We distribute to all the platforms that matter.
+            Deliver approved music to 150+ digital streaming platforms and stores, with store selection and territories managed for each release.
           </p>
           
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
@@ -239,10 +238,10 @@ const Index = () => {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
-              Loved by <span className="text-gradient">Artists Worldwide</span>
+              Artist and Label <span className="text-gradient">Stories</span>
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              See what artists are saying about their experience with MALPINOHdistro.
+              Hear from independent artists and label teams who have used MALPINOHdistro.
             </p>
           </div>
 
@@ -282,8 +281,7 @@ const Index = () => {
                   Ready to Share Your Music with the World?
                 </h2>
                 <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Join thousands of artists who trust MALPINOHdistro to distribute their music globally. 
-                  Start your journey today.
+                  Join MALPINOHdistro to prepare your next release for worldwide delivery, manage your catalogue and follow royalty reporting in one place.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Button 
