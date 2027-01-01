@@ -44,6 +44,7 @@ const AdminAppReleases = React.lazy(() => import("./pages/AdminAppReleases"));
 const About = React.lazy(() => import("./pages/About"));
 const Services = React.lazy(() => import("./pages/Services"));
 const Artists = React.lazy(() => import("./pages/Artists"));
+const Labels = React.lazy(() => import("./pages/Labels"));
 const Distribution = React.lazy(() => import("./pages/Distribution"));
 const BlogPost = React.lazy(() => import("./pages/BlogPost"));
 const Resources = React.lazy(() => import("./pages/Resources"));
@@ -183,6 +184,7 @@ const AppContent = () => {
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/artists" element={<Artists />} />
+        <Route path="/labels" element={<Labels />} />
         <Route path="/distribution" element={<Distribution />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/faq" element={<FAQ />} />
