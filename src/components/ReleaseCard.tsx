@@ -88,6 +88,7 @@ export default function ReleaseCard({
       case 'approved': return 'bg-green-100 text-green-800';
       case 'pending': return 'bg-yellow-100 text-yellow-800';
       case 'rejected': return 'bg-red-100 text-red-800';
+      case 'changesrequested': return 'bg-amber-100 text-amber-800';
       case 'takedown': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
@@ -116,7 +117,7 @@ export default function ReleaseCard({
   const featuredArtists = Array.from(new Set(
     (releaseData.tracks || []).flatMap(track => track.featured_artists || []).filter(Boolean)
   ));
-  const canEdit = releaseData.status === 'Pending' || releaseData.status === 'pending';
+  const canEdit = ['pending', 'changesrequested'].includes(String(releaseData.status).toLowerCase());
   const canRequestEdit = releaseData.status === 'Approved' || releaseData.status === 'approved';
 
   return (
@@ -179,7 +180,7 @@ export default function ReleaseCard({
               {(canEdit || canRequestEdit) && (
                 <DropdownMenuItem onClick={() => setShowEditRequest(true)}>
                   <Music className="h-4 w-4 mr-2" />
-                  {canEdit ? 'Edit Release' : 'Request Edit'}
+                  {String(releaseData.status).toLowerCase() === 'changesrequested' ? 'Correct Release' : canEdit ? 'Edit Release' : 'Request Edit'}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
@@ -270,7 +271,7 @@ export default function ReleaseCard({
           
           {(canEdit || canRequestEdit) && (
             <Button variant="outline" size="sm" onClick={() => setShowEditRequest(true)}>
-              {canEdit ? 'Edit' : 'Request Edit'}
+              {String(releaseData.status).toLowerCase() === 'changesrequested' ? 'Correct' : canEdit ? 'Edit' : 'Request Edit'}
             </Button>
           )}
         </div>

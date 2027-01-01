@@ -34,7 +34,8 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
 
   const normalizedStatus = String(release?.status || '').toLowerCase();
   const isApproved = normalizedStatus === 'approved' || normalizedStatus === 'processing';
-  const canEdit = normalizedStatus === 'pending';
+  const canEdit = normalizedStatus === 'pending' || normalizedStatus === 'changesrequested';
+  const isCorrectionRequested = normalizedStatus === 'changesrequested';
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -43,7 +44,7 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.reason.trim()) {
+    if (!isCorrectionRequested && !formData.reason.trim()) {
       toast({
         title: "Error",
         description: "Please provide a reason for the edit request",
@@ -55,16 +56,20 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
     setLoading(true);
 
     try {
-      if (canEdit) {
-        // Direct update for pending releases
+      if (isCorrectionRequested) {
         const updateData = { ...formData };
-        delete updateData.reason;
-
-        const { error } = await supabase
-          .from('releases')
-          .update(updateData)
-          .eq('id', release.id);
-
+        delete (updateData as any).reason;
+        const { error } = await (supabase as any).rpc('submit_release_correction', {
+          p_release_id: release.id,
+          p_metadata: updateData,
+          p_artist_response: formData.reason || null
+        });
+        if (error) throw error;
+        toast({ title: 'Corrections submitted', description: 'Your release is back in Pending Review.' });
+      } else if (canEdit) {
+        const updateData = { ...formData };
+        delete (updateData as any).reason;
+        const { error } = await supabase.from('releases').update(updateData).eq('id', release.id);
         if (error) throw error;
 
         toast({
@@ -113,15 +118,22 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Edit className="h-4 w-4 mr-2" />
-          {canEdit ? 'Edit Release' : 'Request Edit'}
+          {isCorrectionRequested ? 'Correct Release' : canEdit ? 'Edit Release' : 'Request Edit'}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Edit className="h-5 w-5" />
-            {canEdit ? 'Edit Release' : 'Request Release Edit'}
+            {isCorrectionRequested ? 'Correct Release' : canEdit ? 'Edit Release' : 'Request Release Edit'}
           </DialogTitle>
+          {isCorrectionRequested && (
+            <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-semibold">Admin requested corrections</p>
+              <p className="mt-1 whitespace-pre-wrap">{release?.admin_notes || 'Please review your release and correct the requested information.'}</p>
+              <p className="mt-2 text-xs">Update the release information below. Use the cover-art editor on the release page if artwork needs replacing. Resubmitting returns this release to Pending Review.</p>
+            </div>
+          )}
           {isApproved && (
             <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 p-2 rounded">
               <AlertCircle className="h-4 w-4" />
@@ -244,14 +256,14 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
           </div>
 
           <div>
-            <Label htmlFor="reason">Reason for {canEdit ? 'Edit' : 'Edit Request'} *</Label>
+            <Label htmlFor="reason">{isCorrectionRequested ? 'Optional note to the reviewer' : `Reason for ${canEdit ? 'Edit' : 'Edit Request'} *`}</Label>
             <Textarea
               id="reason"
               value={formData.reason}
               onChange={(e) => handleInputChange('reason', e.target.value)}
               placeholder={canEdit ? "Describe what you're changing and why" : "Explain why you need to edit this approved release"}
               rows={3}
-              required
+              required={!isCorrectionRequested}
             />
           </div>
 
@@ -260,7 +272,7 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
               Cancel
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Submitting...' : (canEdit ? 'Update Release' : 'Submit Request')}
+              {loading ? 'Submitting...' : isCorrectionRequested ? 'Resubmit for Review' : canEdit ? 'Update Release' : 'Submit Request'}
             </Button>
           </div>
         </form>

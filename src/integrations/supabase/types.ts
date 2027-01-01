@@ -3933,6 +3933,7 @@ export type Database = {
         | "Pending"
         | "Approved"
         | "Rejected"
+        | "ChangesRequested"
         | "TakeDown"
         | "TakeDownRequested"
       split_recipient_status: "pending" | "accepted" | "declined"
