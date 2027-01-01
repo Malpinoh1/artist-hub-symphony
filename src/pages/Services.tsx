@@ -84,8 +84,8 @@ const Services = () => {
   return (
     <>
       <Seo
-        title="Music Distribution Services | MALPINOHDISTRO"
-        description="Explore MALPINOHDISTRO services: worldwide music distribution, reported streaming analytics, royalty tracking and statements, royalty splits, team access and artist support."
+        title="Global Music Distribution & Artist Services | MALPINOHdistro"
+        description="Explore MALPINOHdistro services for independent artists and record labels: worldwide music distribution, release management, royalty reporting, royalty splits, team access and artist support."
         path="/services"
         keywords="music distribution services, royalty management, streaming analytics, royalty splits, label services, artist support"
         breadcrumbs={[
@@ -122,7 +122,7 @@ const Services = () => {
               <p className="text-xs font-semibold tracking-[0.2em] text-primary mb-3">
                 WHAT WE OFFER
               </p>
-              <h1 className="text-3xl md:text-5xl font-bold mb-4">Our services</h1>
+              <h1 className="text-3xl md:text-5xl font-bold mb-4">Global Music Distribution and Artist Services</h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Everything an independent artist or label needs to release music worldwide and get
                 paid for it — delivery, reporting, royalties and support in one platform.
