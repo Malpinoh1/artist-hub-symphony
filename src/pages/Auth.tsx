@@ -449,7 +449,7 @@ const Auth = () => {
                     onClick={handleShowRecovery}
                     className="w-full text-sm text-muted-foreground hover:text-foreground underline text-center py-2"
                   >
-                    Can't access your email?
+                    Need an account recovery code?
                   </button>
                 </div>
               ) : showRecovery ? (
