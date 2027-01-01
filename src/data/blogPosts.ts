@@ -606,7 +606,73 @@ export const blogPosts: BlogPost[] = [
         ]
       }
     ]
+  },
+  {
+    "slug": "how-to-choose-a-music-distributor",
+    "title": "How to Choose a Music Distributor: 10 Questions Independent Artists Should Ask",
+    "excerpt": "Compare distribution fees, royalties, store delivery, support, reporting and catalogue ownership before choosing a music distributor.",
+    "author": "MALPINOHDISTRO Team",
+    "date": "2027-01-01",
+    "readTime": "8 min read",
+    "category": "Music Distribution",
+    "body": [
+      {
+        "paragraphs": [
+          "Choosing a music distributor is a business decision, not just an upload decision. The company you choose may handle delivery of recordings, relay store reports, manage corrections and takedowns, and provide systems for monitoring your catalogue. A low headline price is not necessarily the best value if important services or support are missing.",
+          "Compare the actual terms that apply to your account and territory. Features, store relationships and policies can change, so ask for written answers to important questions before committing your catalogue."
+        ]
+      },
+      {
+        "heading": "1. What stores and territories are included?",
+        "paragraphs": [
+          "Ask which streaming services and digital stores the distributor can deliver to, whether delivery is available in the territories you need, and whether any destinations require separate approval. A long platform list is useful only if it reflects the stores relevant to your audience and release plan.",
+          "Check whether the distributor can deliver music videos, lyrics, user-generated-content monetisation or other specialist services if you need them. Do not assume those features are included in a standard audio distribution plan."
+        ]
+      },
+      {
+        "heading": "2. What will it cost over time?",
+        "paragraphs": [
+          "Understand setup fees, per-release fees, annual subscriptions, renewal terms, additional artist charges, payment processing costs and optional services. Work out the likely total cost over the period you expect to use the service, not just the first payment.",
+          "Ask what happens if a subscription expires or a payment fails. Confirm whether your music remains available, whether renewals are automatic and what steps are required to avoid an unexpected interruption."
+        ]
+      },
+      {
+        "heading": "3. How are royalties calculated and paid?",
+        "paragraphs": [
+          "Read the royalty terms carefully. Confirm what share of the income the distributor receives is credited to you, what deductions may apply, which currency is used, how statements are delivered and whether minimum withdrawal thresholds exist.",
+          "Ask how often withdrawals can be requested, which payment methods are supported in your country and what identity or tax information is required. Never rely on a verbal promise that contradicts the written agreement."
+        ]
+      },
+      {
+        "heading": "4. Who controls the catalogue and identifiers?",
+        "paragraphs": [
+          "Clarify who owns the master recording and whether the distributor receives only the licence needed to deliver it. Ask how you can retrieve your audio, artwork, metadata, ISRCs, UPC/EANs and delivery history if you move to another provider.",
+          "Understand the takedown process and whether there are fees, notice periods or conditions for removing releases. A catalogue migration is easier when you retain accurate records and know who can authorise changes."
+        ]
+      },
+      {
+        "heading": "5. What support and review process are available?",
+        "paragraphs": [
+          "Find out how to contact support, what information to include in a ticket and how release rejections or urgent metadata problems are handled. Check whether the distributor explains a rejection reason and provides a route to submit corrected material.",
+          "Ask how long reviews normally take, but treat any estimate as an estimate rather than a guaranteed delivery date. Stores make their own processing decisions after delivery."
+        ]
+      },
+      {
+        "heading": "6. Does the service fit your team?",
+        "paragraphs": [
+          "A solo artist may need a simple release workflow, while a label may need multiple artist profiles, team permissions, royalty splits and consolidated reporting. Choose based on the way you actually work today and the capabilities you reasonably expect to need as the catalogue grows.",
+          "Compare the dashboard, user roles, collaboration tools and reporting detail. Ask for a demonstration or inspect the product before moving a large catalogue."
+        ]
+      },
+      {
+        "heading": "A practical final checklist",
+        "paragraphs": [
+          "Before signing up, save the current pricing page and terms, confirm supported stores and payment methods, understand royalty calculations, check catalogue exit procedures and verify how support works. If anything is unclear, ask for written clarification.",
+          "MALPINOHDISTRO supports independent artists and record labels through distribution partners. Review our distribution, artist and label pages and current pricing so you can decide whether the service fits your release needs."
+        ]
+      }
+    ]
   }
-;
+];
 
 export const getPostBySlug = (slug: string) => blogPosts.find((p) => p.slug === slug);
