@@ -619,7 +619,7 @@ const Auth = () => {
                       <input id="phoneNumber" type="tel" autoComplete="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required disabled={loading} placeholder="+234 800 000 0000" className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                     <div className="mb-5">
-                      <label htmlFor="countryOfResidence" className="block text-sm font-medium text-black mb-1">Country of Residence *</label>
+                      <label htmlFor="countryOfResidence" className="block text-sm font-medium text-black mb-1">Country/Region of Residence *</label>
                       <select id="countryOfResidence" value={countryOfResidence} onChange={(e) => setCountryOfResidence(e.target.value)} required disabled={loading} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
                         <option value="">Select your country or region</option>
                         {COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}
