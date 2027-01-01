@@ -35,6 +35,7 @@ const Blog = () => {
               datePublished: p.date,
               dateModified: p.updated ?? p.date,
               author: { '@type': 'Organization', name: p.author },
+              image: p.featuredImage,
               url: `${COMPANY.url}/blog/${p.slug}`,
             })),
           },
