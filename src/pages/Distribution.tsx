@@ -71,7 +71,7 @@ const faqs = [
   },
   {
     q: 'What does distribution cost?',
-    a: 'Plans are priced in USD: $10 per release, $24 per year for one artist, or $50 per year for unlimited artists. Each additional artist on the $24 annual plan costs ₦10,000. See the pricing page for full details.',
+    a: 'Distribution options and subscription plans are listed on our pricing page. Current prices, plan features and available payment options are displayed there and may change. Visit the pricing page for the latest details.',
   },
 ];
 
@@ -79,8 +79,8 @@ const Distribution = () => {
   return (
     <>
       <Seo
-        title="Music Distribution Process | MALPINOHDISTRO"
-        description="How MALPINOHDISTRO distributes music worldwide: release submission, metadata review, delivery to 150+ streaming platforms, reported analytics, royalty statements and payouts."
+        title="Global Music Distribution Process | MALPINOHdistro"
+        description="Learn how MALPINOHdistro prepares, reviews and delivers approved music to 150+ digital streaming platforms and stores worldwide, with release tracking and royalty reporting."
         path="/distribution"
         keywords="music distribution process, how to distribute music, release to Spotify Apple Music, digital music delivery, royalty reporting"
         breadcrumbs={[
@@ -124,11 +124,10 @@ const Distribution = () => {
                 DISTRIBUTION
               </p>
               <h1 className="text-3xl md:text-5xl font-bold mb-4">
-                How music distribution works at MALPINOHDISTRO
+                Global Music Distribution: How It Works
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                From upload to payout — the exact path your release takes through our platform and
-                out to 150+ digital streaming platforms and stores worldwide.
+                See how your release moves from submission and metadata review to delivery through our distribution partners, store publication and royalty reporting across 150+ digital platforms and stores worldwide.
               </p>
             </header>
 
