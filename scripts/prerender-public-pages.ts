@@ -11,7 +11,8 @@ const assetTags = [
     .map((m) => m[0]).join('\n');
 
 const base = 'https://www.malpinohdistro.com.ng';
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]!));
+const entities: Record<string, string> = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => entities[c]);
 const layout = (title: string, description: string, path: string, body: string, schema?: unknown) => {
   const url = base + path;
   return `<!doctype html>
