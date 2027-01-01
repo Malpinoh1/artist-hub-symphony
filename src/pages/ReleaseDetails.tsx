@@ -94,6 +94,7 @@ const ReleaseDetails = () => {
     switch (release.status) {
       case 'approved': return 'Approved';
       case 'rejected': return 'Rejected';
+      case 'changesrequested': return 'Changes Requested';
       case 'processing': return 'Processing';
       case 'takedown': return 'Removed';
       case 'takedownrequested': return 'Removal Requested';
@@ -213,7 +214,7 @@ const ReleaseDetails = () => {
                         </div>
 
                         {/* Actions */}
-                        {!!artistId && (release.status === 'approved' || release.status === 'processing') && (
+                        {!!artistId && (release.status === 'approved' || release.status === 'processing' || release.status === 'changesrequested') && (
                           <div className="flex gap-2 flex-wrap">
                             <ReleaseEditRequest
                               release={{ ...release, artist_id: artistId, release_date: release.releaseDate, cover_art_url: release.coverArt }}
