@@ -139,7 +139,7 @@ export async function updateReleaseArtistName(releaseId: string, artistName: str
     }
     
     console.log('Release artist name updated successfully:', updatedRelease);
-    return { success: true, data: updatedRelease };
+    return { success: true, data: updatedRelease, correctionEmailSent };
   } catch (error) {
     console.error('Error in updateReleaseArtistName:', error);
     return { success: false, error };
@@ -373,6 +373,7 @@ export async function updateReleaseStatus(
     const { data: updatedRelease, error: fetchError } = await supabase.from('releases').select('id,title,cover_art_url,status,release_date,upc,isrc,artist_id,admin_notes,artists(id,name,email)').eq('id', releaseId).single();
     if (fetchError) return { success: false, error: fetchError };
     const artist = Array.isArray(updatedRelease.artists) ? updatedRelease.artists[0] : updatedRelease.artists;
+    let correctionEmailSent = false;
     if (artist?.email && artist?.name) {
       try {
         if (newStatus === 'Approved') await sendReleaseApproved({ title: updatedRelease.title, artist: artist.name }, { email: artist.email, name: artist.name });
@@ -380,6 +381,7 @@ export async function updateReleaseStatus(
         else if (newStatus === 'ChangesRequested') {
           const { sendReleaseChangesRequested } = await import('../../utils/email');
           const result = await sendReleaseChangesRequested({ title: updatedRelease.title, artist: artist.name }, { email: artist.email, name: artist.name }, rejectionReason || updatedRelease.admin_notes || 'Please review and correct your release.');
+          correctionEmailSent = result.success;
           if (!result.success) console.error('Correction email could not be sent:', result.error);
         }
       } catch (emailError) { console.error('Error sending release status notification:', emailError); }
