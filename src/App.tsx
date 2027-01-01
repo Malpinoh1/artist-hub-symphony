@@ -3,7 +3,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -125,6 +126,29 @@ class FloatingSupportErrorBoundary extends React.Component<{ children: React.Rea
   }
 }
 
+// Keep account, callback and authenticated application routes out of search results.
+const SearchRobotsMeta = () => {
+  const { pathname } = useLocation();
+  const privateRoutePrefixes = [
+    "/auth", "/password-reset", "/reset-password", "/confirm-subscription",
+    "/login-reported", "/accept-split", "/team/accept-invitation",
+    "/.lovable/oauth/consent", "/payment", "/dashboard", "/releases",
+    "/release-metadata-completion", "/release-form", "/analytics", "/earnings",
+    "/settings", "/help", "/team", "/support", "/ai-support", "/transactions",
+    "/royalty-splits", "/artist-hub", "/achievements", "/wrapped",
+    "/collective/center", "/billing", "/admin",
+  ];
+  const shouldNoindex = privateRoutePrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+
+  return shouldNoindex ? (
+    <Helmet>
+      <meta name="robots" content="noindex, nofollow" />
+    </Helmet>
+  ) : null;
+};
+
 // Wrapper for dashboard pages
 const DashboardPage = ({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute>
@@ -143,6 +167,7 @@ const AppContent = () => {
 
   return (
     <Suspense fallback={<PageLoader />}>
+      <SearchRobotsMeta />
       <Routes>
         {/* Public routes — redirect to dashboard if logged in */}
         <Route path="/" element={<PublicRoute><Index /></PublicRoute>} />
