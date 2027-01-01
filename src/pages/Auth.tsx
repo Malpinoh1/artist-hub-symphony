@@ -482,6 +482,7 @@ const Auth = () => {
 
                 {/* Google Auth Button */}
                 <button
+                  hidden={!isLogin}
                   onClick={handleGoogleAuth}
                   disabled={loading}
                   className="w-full flex items-center justify-center gap-3 mb-6 bg-white border border-gray-300 text-gray-700 font-medium py-3 px-4 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -499,7 +500,7 @@ const Auth = () => {
                   {loading ? 'Please wait...' : `Continue with Google`}
                 </button>
 
-                <div className="relative mb-6">
+                <div hidden={!isLogin} className="relative mb-6">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-gray-300" />
                   </div>
