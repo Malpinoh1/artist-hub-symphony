@@ -38,6 +38,6 @@ Disallow: /accept-split
 Disallow: /.lovable/
 
 # Sitemap location
-Sitemap: https://malpinohdistro.com.ng/sitemap.xml
+Sitemap: https://www.malpinohdistro.com.ng/sitemap.xml
 
 Crawl-delay: 1
