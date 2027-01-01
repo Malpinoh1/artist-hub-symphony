@@ -84,8 +84,8 @@ const Artists = () => {
   return (
     <>
       <Seo
-        title="For Artists | Tools, Royalties & Support — MALPINOHDISTRO"
-        description="MALPINOHDISTRO gives independent artists, producers and labels a full release platform: distribution to 150+ platforms, reported analytics, royalty splits, statements, milestones and real support."
+        title="Music Distribution for Artists & Labels | MALPINOHdistro"
+        description="MALPINOHdistro helps independent artists, producers and record labels distribute music worldwide, manage releases, review reported royalties, organize splits and access artist support."
         path="/artists"
         keywords="for artists, independent artist platform, music royalties dashboard, royalty splits, artist tools, label services Nigeria"
         breadcrumbs={[
@@ -123,7 +123,7 @@ const Artists = () => {
                 FOR ARTISTS
               </p>
               <h1 className="text-3xl md:text-5xl font-bold mb-4">
-                Built for independent artists and labels
+                Music Distribution Tools for Independent Artists and Labels
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 MALPINOHDISTRO is more than delivery. Every artist account comes with the reporting,
