@@ -262,7 +262,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       </aside>
 
       {/* Main Content */}
-      <div className="min-w-0 w-full flex-1 lg:pl-64">
+      <div className="min-w-0 w-full flex-1 lg:pl-64 flex flex-col min-h-screen">
         {/* Top Bar */}
         <header className="sticky top-0 z-30 flex h-16 w-full min-w-0 items-center gap-2 border-b border-border bg-card/95 px-3 backdrop-blur-xl sm:gap-4 sm:px-4 lg:px-8">
           <Button
@@ -338,7 +338,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </header>
 
         {/* Page Content */}
-        <main className="min-w-0 w-full max-w-full p-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:p-4 lg:p-8 lg:pb-8">
+        <main className="min-w-0 w-full max-w-full flex-1 p-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:p-4 lg:p-8 lg:pb-8">
           {showPricingAnnouncement && (
             <section className="mb-5 rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5" aria-label="New MALPINOHdistro pricing announcement">
               <div className="flex items-start justify-between gap-3">
@@ -353,6 +353,23 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           )}
           <div className="dashboard-page-content min-w-0 w-full max-w-full">{children}</div>
         </main>
+        {/* Desktop dashboard footer; mobile continues to use the fixed bottom navigation. */}
+        <footer className="hidden md:block border-t border-border/70 bg-card/40 px-4 py-5 lg:px-8">
+          <div className="flex flex-col gap-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold text-foreground">MALPINOHdistro Artist Portal</p>
+              <p className="mt-1">Your music, everywhere. Support for your independent music journey.</p>
+            </div>
+            <nav aria-label="Dashboard footer links" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link to="/support" className="hover:text-primary transition-colors">Support</Link>
+              <Link to="/help" className="hover:text-primary transition-colors">Help Center</Link>
+              <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
+              <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
+              <Link to="/copyright" className="hover:text-primary transition-colors">Copyright</Link>
+            </nav>
+            <p className="shrink-0">© {new Date().getFullYear()} MALPINOHdistro. All rights reserved.</p>
+          </div>
+        </footer>
       </div>
       <AccountNameMigrationModal />
       <GuidedTour />
