@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import Seo from '@/components/seo/Seo';
 import AnimatedCard from '../components/AnimatedCard';
 import { Check, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -105,6 +106,21 @@ const Pricing = () => {
   };
 
   return (
+    <>
+      <Seo
+        title="Music Distribution Pricing & Plans | MALPINOHdistro"
+        description="Compare MALPINOHdistro music distribution plans for independent artists and record labels. Review current release and subscription options, included features and secure payment methods."
+        path="/pricing"
+        keywords="music distribution pricing, music distribution plans, independent artist distribution cost, record label distribution plans"
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }]}
+        schemas={[{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'Music Distribution Pricing & Plans — MALPINOHdistro',
+          url: 'https://www.malpinohdistro.com.ng/pricing',
+          about: { '@id': 'https://www.malpinohdistro.com.ng/#organization' },
+        }]}
+      />
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       <main className="flex-grow pt-24 pb-16">
@@ -113,7 +129,7 @@ const Pricing = () => {
             <div className="text-center mb-10">
               <h1 className="text-3xl md:text-4xl font-display font-semibold mb-3">Simple, Transparent Pricing</h1>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Pay securely with card, bank transfer, USSD or mobile money. Prices in USD; local payments converted at live rates.
+                Choose a music distribution option that fits your release schedule and catalogue. MALPINOHdistro supports independent artists and record labels with worldwide digital store delivery, release management and royalty reporting. Pay securely with card, bank transfer, USSD or mobile money. Prices are shown in USD; local payments are converted at the displayed exchange rate.
               </p>
               <div className="inline-flex items-center gap-3 mt-6 px-4 py-2 rounded-full border border-border bg-card">
                 <Label htmlFor="auto-renew" className="text-sm cursor-pointer">Auto-renew subscription</Label>
@@ -190,6 +206,15 @@ const Pricing = () => {
             </div>
           )}
 
+          <section className="max-w-3xl mx-auto mb-14 text-center">
+            <h2 className="text-2xl font-semibold mb-3">What is included with music distribution?</h2>
+            <p className="text-muted-foreground leading-relaxed mb-4">
+              Submit releases for review, choose available stores and territories, follow delivery status and review royalty reports as statements are received and processed. Plan features and current prices are loaded from our pricing catalogue and displayed above.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Learn <Link className="text-primary underline" to="/distribution">how worldwide music distribution works</Link> or explore our <Link className="text-primary underline" to="/services">artist and label services</Link>.
+            </p>
+          </section>
           <AnimatedCard>
             <div className="glass-panel p-8 mb-16 text-center">
               <h2 className="text-2xl font-semibold mb-2">Secure payments by Flutterwave</h2>
@@ -203,6 +228,7 @@ const Pricing = () => {
       </main>
       <Footer />
     </div>
+    </>
   );
 };
 
