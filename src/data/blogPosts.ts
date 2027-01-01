@@ -180,7 +180,6 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
-,
   {
     "slug": "how-to-distribute-music-on-spotify",
     "title": "How to Distribute Music on Spotify: A Guide for Independent Artists",
