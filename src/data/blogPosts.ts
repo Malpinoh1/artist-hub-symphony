@@ -192,6 +192,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "how-to-distribute-music-on-spotify",
+    featuredImage: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Artist working in a recording studio preparing a release',
     "title": "How to Distribute Music on Spotify: A Guide for Independent Artists",
     "excerpt": "Understand the steps involved in preparing, submitting and managing a music release for Spotify through a digital music distributor.",
     "author": "MALPINOHDISTRO Team",
@@ -244,6 +246,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "what-is-an-isrc-code",
+    featuredImage: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Audio recording equipment used to create and identify a master recording',
     "title": "What Is an ISRC Code? A Practical Guide for Independent Artists",
     "excerpt": "Learn what an ISRC identifies, when a recording needs one, how to avoid duplicate codes and why accurate recording metadata matters.",
     "author": "MALPINOHDISTRO Team",
@@ -289,6 +293,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "what-is-a-upc-code-in-music",
+    featuredImage: 'https://images.unsplash.com/photo-1557683316-973673baf926?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Barcode and digital release identification concept',
     "title": "What Is a UPC Code in Music Distribution? Singles, EPs and Albums Explained",
     "excerpt": "Understand release-level barcodes, how UPC and EAN identifiers differ from ISRCs, and what to record before distributing a release.",
     "author": "MALPINOHDISTRO Team",
@@ -334,6 +340,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "how-music-streaming-royalties-work",
+    featuredImage: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Musician performing on stage as listeners stream recorded music',
     "title": "How Music Streaming Royalties Work: What Artists Should Know",
     "excerpt": "A clear explanation of why there is no universal per-stream rate, how revenue is calculated and why reported earnings can vary.",
     "author": "MALPINOHDISTRO Team",
@@ -379,6 +387,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "why-music-releases-get-rejected",
+    featuredImage: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Studio mixing desk and audio production equipment',
     "title": "Why Music Releases Get Rejected: Common Distribution Problems and How to Fix Them",
     "excerpt": "Learn why a release may be held or rejected and how to resolve audio, artwork, metadata, rights and platform-policy problems.",
     "author": "MALPINOHDISTRO Team",
@@ -424,6 +434,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "music-release-promotion-plan",
+    featuredImage: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Live music audience at a concert',
     "title": "How to Promote a Music Release Before and After Release Day",
     "excerpt": "Build a practical release campaign with clear goals, short-form content, fan communication, smart links and post-release follow-through.",
     "author": "MALPINOHDISTRO Team",
@@ -469,6 +481,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "royalty-splits-for-artists-and-producers",
+    featuredImage: 'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Musicians collaborating during a live performance',
     "title": "Music Royalty Splits Explained: How Artists, Producers and Collaborators Can Agree Shares",
     "excerpt": "A practical guide to documenting royalty shares, distinguishing master and publishing rights, and avoiding disputes between collaborators.",
     "author": "MALPINOHDISTRO Team",
@@ -514,6 +528,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "how-to-start-an-independent-record-label",
+    featuredImage: 'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Independent music team working around a live music event',
     "title": "How to Start an Independent Record Label: A Practical Guide",
     "excerpt": "Plan your label's identity, rights agreements, finances, artist relationships, release operations and distribution before signing your first act.",
     "author": "MALPINOHDISTRO Team",
@@ -566,6 +582,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "music-distribution-in-nigeria-guide",
+    featuredImage: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Crowd enjoying a live music performance in Nigeria',
     "title": "Music Distribution in Nigeria: A Guide for Independent Artists and Labels",
     "excerpt": "What Nigerian artists and labels should consider when choosing a distributor, preparing releases, managing rights and tracking royalties.",
     "author": "MALPINOHDISTRO Team",
@@ -618,6 +636,8 @@ export const blogPosts: BlogPost[] = [
   },
   {
     "slug": "how-to-choose-a-music-distributor",
+    featuredImage: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?fit=crop&w=1200&h=630&q=85',
+    imageAlt: 'Artist reviewing music production and release options',
     "title": "How to Choose a Music Distributor: 10 Questions Independent Artists Should Ask",
     "excerpt": "Compare distribution fees, royalties, store delivery, support, reporting and catalogue ownership before choosing a music distributor.",
     "author": "MALPINOHDISTRO Team",
