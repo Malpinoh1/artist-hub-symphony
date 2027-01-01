@@ -355,6 +355,46 @@ async function legacyDeleteRelease(releaseId: string) {
 }
 
 // Update release status with proper error handling
+/** Resend the existing correction notice without changing release status. */
+export async function resendReleaseCorrectionEmail(releaseId: string) {
+  try {
+    const { data: release, error } = await supabase
+      .from('releases')
+      .select('id,title,status,admin_notes,artist_id,artists(id,name,email)')
+      .eq('id', releaseId)
+      .single();
+
+    if (error) return { success: false, error };
+    if (!release) return { success: false, error: { message: 'Release not found.' } };
+    if (release.status !== 'ChangesRequested') {
+      return { success: false, error: { message: 'Correction emails can only be resent for releases in ChangesRequested status.' } };
+    }
+
+    const artist = Array.isArray(release.artists) ? release.artists[0] : release.artists;
+    if (!artist?.email) {
+      return { success: false, error: { message: 'The artist account does not have a registered email address.' } };
+    }
+
+    const reason = release.admin_notes?.trim();
+    if (!reason) {
+      return { success: false, error: { message: 'No correction notes are saved for this release. Add correction notes before resending.' } };
+    }
+
+    const { sendReleaseChangesRequested } = await import('../../utils/email');
+    const result = await sendReleaseChangesRequested(
+      { title: release.title, artist: artist.name || 'Artist' },
+      { email: artist.email, name: artist.name || 'Artist' },
+      reason
+    );
+
+    if (!result.success) return { success: false, error: { message: result.error || 'Email service rejected the correction email.' } };
+    return { success: true, messageId: result.messageId, recipient: artist.email };
+  } catch (error: any) {
+    console.error('Error resending release correction email:', error);
+    return { success: false, error: { message: error?.message || 'Unable to resend correction email.' } };
+  }
+}
+
 export async function updateReleaseStatus(
   releaseId: string,
   newStatus: "Pending" | "Approved" | "Rejected" | "ChangesRequested" | "TakeDown" | "TakeDownRequested",
