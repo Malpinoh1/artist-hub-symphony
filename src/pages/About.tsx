@@ -41,7 +41,7 @@ const About = () => {
     <>
       <Seo
         title="About MALPINOHDISTRO | Independent Music Distribution Company"
-        description="MALPINOHDISTRO is an independent music distribution company founded in 2023 in Lagos, Nigeria, helping independent artists and labels release music worldwide with transparent royalties."
+        description="MALPINOHDISTRO is a Nigeria-based independent music distribution company helping artists and record labels deliver music worldwide through distribution partners, with release management and royalty reporting."
         path="/about"
         keywords="MALPINOHDISTRO, about, independent music distribution company, Nigeria music distribution, music distributor"
         includeOrganization
@@ -73,8 +73,7 @@ const About = () => {
                 About MALPINOHDISTRO
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                An independent music distribution company and artist platform — built in Lagos,
-                delivering music worldwide.
+                A Nigeria-based independent music distribution company and artist platform, helping artists and labels deliver music worldwide.
               </p>
             </header>
 
@@ -109,10 +108,7 @@ const About = () => {
               <section className="glass-card p-6 md:p-8">
                 <h2 className="text-2xl font-semibold mb-3">Our story</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  Founded on 7 June 2023 by {COMPANY.founder}, MALPINOHDISTRO was created to close a
-                  real gap: Nigerian and African artists needed affordable distribution with clear
-                  reporting and support they could actually reach. That is still the company we are
-                  building.
+                  MALPINOHDISTRO was created to make global music distribution and practical release support more accessible to independent artists, producers and record labels. We continue building tools for release management, transparent royalty reporting and artist support.
                 </p>
               </section>
             </div>
@@ -178,7 +174,7 @@ const About = () => {
             <section className="glass-panel p-6 md:p-8 text-center">
               <h2 className="text-2xl font-semibold mb-3">Company information</h2>
               <p className="text-muted-foreground mb-2">
-                {COMPANY.name} · {COMPANY.location} · Founded 2023
+                {COMPANY.name} · {COMPANY.location}
               </p>
               <p className="text-muted-foreground mb-6">
                 Official contact:{' '}
