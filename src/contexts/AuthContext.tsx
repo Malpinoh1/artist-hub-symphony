@@ -33,8 +33,11 @@ function scheduleLoginSecurityAlert(userId: string) {
       if (!currentSession?.user?.id || currentSession.user.id !== userId) return;
       const standalone = window.matchMedia('(display-mode: standalone)').matches ||
         (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      // Pass the latest session token explicitly. Auth-state callbacks can run
+      // before the functions client has refreshed its cached Authorization header.
       const { error } = await supabase.functions.invoke('login-security-alert', {
         body: { platform: standalone ? 'app' : 'web' },
+        headers: { Authorization: `Bearer ${currentSession.access_token}` },
       });
       if (error) console.warn('Login security alert was not sent:', error.message);
     } catch (error) {
