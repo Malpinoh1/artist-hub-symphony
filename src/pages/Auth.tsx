@@ -448,6 +448,7 @@ const Auth = () => {
   };
 
   const handleRecoverySuccess = () => {
+    if (pendingSession?.oauth) sessionStorage.removeItem('malpinoh_oauth_2fa_pending');
     setShowRecovery(false);
     setNeedsTwoFactor(false);
     setPendingSession(null);
