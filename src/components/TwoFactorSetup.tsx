@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Shield, Mail, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Shield, Mail, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
