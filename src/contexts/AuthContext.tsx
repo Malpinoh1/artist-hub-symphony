@@ -139,6 +139,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         return;
       }
 
+      if (event === 'INITIAL_SESSION' && newSession?.user && window.location.pathname !== '/settings') {
+        const restoredUserId = newSession.user.id;
+        window.setTimeout(async () => {
+          try {
+            const { data: requiredProfile, error: profileError } = await supabase.from('profiles')
+              .select('phone_number,country_of_residence')
+              .eq('user_id', restoredUserId)
+              .maybeSingle();
+            if (profileError) throw profileError;
+            if (!requiredProfile?.phone_number?.trim() || !requiredProfile?.country_of_residence?.trim()) {
+              window.location.assign('/settings?complete-profile=required');
+            }
+          } catch (error) {
+            console.warn('Could not check required account details on session restore:', error);
+          }
+        }, 0);
+      }
+
       if (event === 'SIGNED_IN' && newSession?.user) scheduleLoginSecurityAlert(newSession.user.id);
       setSession(newSession);
       setUser(newSession?.user ?? null);
