@@ -5,9 +5,9 @@ import { blogPosts } from '../src/data/blogPosts';
 const dist = resolve(process.cwd(), 'dist');
 const shell = await readFile(resolve(dist, 'index.html'), 'utf8');
 const assetTags = [
-  ...shell.matchAll(/<link[^>]+href="([^"]+\\.css)"[^>]*>/g),
+  ...shell.matchAll(/<link[^>]+href="([^"]+[.]css)"[^>]*>/g),
 ].map((m) => m[0]).join('\n') + '\n' +
-  [...shell.matchAll(/<script[^>]+src="([^"]+\\.js)"[^>]*><\\/script>/g)]
+  [...shell.matchAll(/<script[^>]+src="([^"]+[.]js)"[^>]*><[/]script>/g)]
     .map((m) => m[0]).join('\n');
 
 const base = 'https://www.malpinohdistro.com.ng';
