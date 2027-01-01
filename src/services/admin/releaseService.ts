@@ -356,122 +356,36 @@ async function legacyDeleteRelease(releaseId: string) {
 
 // Update release status with proper error handling
 export async function updateReleaseStatus(
-  releaseId: string, 
-  newStatus: "Pending" | "Approved" | "Rejected" | "TakeDown" | "TakeDownRequested",
+  releaseId: string,
+  newStatus: "Pending" | "Approved" | "Rejected" | "ChangesRequested" | "TakeDown" | "TakeDownRequested",
   rejectionReason?: string
 ) {
-  console.log(`Updating release ${releaseId} to status ${newStatus}`);
-  
   try {
-    // First, check if the release exists
-    const { data: existingRelease, error: checkError } = await supabase
-      .from('releases')
-      .select('id, status')
-      .eq('id', releaseId)
-      .maybeSingle();
-      
-    if (checkError) {
-      console.error('Error checking release existence:', checkError);
-      return { success: false, error: checkError };
+    if (newStatus === 'ChangesRequested') {
+      const { error } = await (supabase as any).rpc('admin_request_release_corrections', { p_release_id: releaseId, p_reason: rejectionReason || '' });
+      if (error) return { success: false, error };
+    } else {
+      const updateData: Record<string, any> = { status: newStatus, updated_at: new Date().toISOString() };
+      if (newStatus === 'Rejected' && rejectionReason) updateData.admin_notes = rejectionReason;
+      const { error } = await supabase.from('releases').update(updateData).eq('id', releaseId);
+      if (error) return { success: false, error };
     }
-
-    if (!existingRelease) {
-      console.error('Release not found');
-      return { success: false, error: { message: 'Release not found' } };
-    }
-
-    // Build update object
-    const updateData: Record<string, any> = { 
-      status: newStatus,
-      updated_at: new Date().toISOString()
-    };
-    
-    // Add admin notes for rejection
-    if (newStatus === 'Rejected' && rejectionReason) {
-      updateData.admin_notes = rejectionReason;
-    }
-
-    // Update the status
-    const { error: updateError } = await supabase
-      .from('releases')
-      .update(updateData)
-      .eq('id', releaseId);
-      
-    if (updateError) {
-      console.error('Error updating release status:', updateError);
-      return { success: false, error: updateError };
-    }
-
-    // Fetch the updated release with all required data
-    const { data: updatedRelease, error: fetchError } = await supabase
-      .from('releases')
-      .select(`
-        id,
-        title,
-        cover_art_url,
-        status,
-        release_date,
-        upc,
-        isrc,
-        artist_id,
-        admin_notes,
-        artists(id, name, email)
-      `)
-      .eq('id', releaseId)
-      .single();
-      
-    if (fetchError) {
-      console.error('Error fetching updated release:', fetchError);
-      return { success: false, error: fetchError };
-    }
-    
-    console.log('Release status updated successfully:', updatedRelease);
-    
-    // Send notification emails based on status change
-    if (updatedRelease.artists) {
-      const artist = Array.isArray(updatedRelease.artists) 
-        ? updatedRelease.artists[0] 
-        : updatedRelease.artists;
-        
-      if (artist && artist.email && artist.name) {
-        try {
-          if (newStatus === 'Approved') {
-            console.log('Release approved, sending notification email');
-            const emailResult = await sendReleaseApproved(
-              { title: updatedRelease.title, artist: artist.name },
-              { email: artist.email, name: artist.name }
-            );
-            if (emailResult.success) {
-              console.log('Approval email sent successfully');
-            } else {
-              console.error('Failed to send approval email:', emailResult.error);
-            }
-          } else if (newStatus === 'Rejected') {
-            console.log('Release rejected, sending notification email');
-            const reason = rejectionReason || updatedRelease.admin_notes || 'Your release did not meet our quality guidelines.';
-            const emailResult = await sendReleaseRejected(
-              { title: updatedRelease.title, artist: artist.name },
-              { email: artist.email, name: artist.name },
-              reason
-            );
-            if (emailResult.success) {
-              console.log('Rejection email sent successfully');
-            } else {
-              console.error('Failed to send rejection email:', emailResult.error);
-            }
-          }
-        } catch (emailError) {
-          console.error('Error sending notification email:', emailError);
-          // Don't fail the status update if email fails
+    const { data: updatedRelease, error: fetchError } = await supabase.from('releases').select('id,title,cover_art_url,status,release_date,upc,isrc,artist_id,admin_notes,artists(id,name,email)').eq('id', releaseId).single();
+    if (fetchError) return { success: false, error: fetchError };
+    const artist = Array.isArray(updatedRelease.artists) ? updatedRelease.artists[0] : updatedRelease.artists;
+    if (artist?.email && artist?.name) {
+      try {
+        if (newStatus === 'Approved') await sendReleaseApproved({ title: updatedRelease.title, artist: artist.name }, { email: artist.email, name: artist.name });
+        else if (newStatus === 'Rejected') await sendReleaseRejected({ title: updatedRelease.title, artist: artist.name }, { email: artist.email, name: artist.name }, rejectionReason || updatedRelease.admin_notes || 'Your release did not meet our quality guidelines.');
+        else if (newStatus === 'ChangesRequested') {
+          const { sendReleaseChangesRequested } = await import('../../utils/email');
+          const result = await sendReleaseChangesRequested({ title: updatedRelease.title, artist: artist.name }, { email: artist.email, name: artist.name }, rejectionReason || updatedRelease.admin_notes || 'Please review and correct your release.');
+          if (!result.success) console.error('Correction email could not be sent:', result.error);
         }
-      }
+      } catch (emailError) { console.error('Error sending release status notification:', emailError); }
     }
-    
     return { success: true, data: updatedRelease };
-  } catch (error) {
-    console.error('Error in updateReleaseStatus:', error);
-    return { success: false, error };
-  }
+  } catch (error) { console.error('Error in updateReleaseStatus:', error); return { success: false, error }; }
 }
 
 // A release has one UPC; each row in release_tracks owns its own ISRC.
