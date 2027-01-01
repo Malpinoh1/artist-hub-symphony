@@ -103,7 +103,7 @@ export default function OAuthConsent() {
       <div className="max-w-md w-full rounded-xl border border-border bg-card p-6 space-y-4">
         <h1 className="text-2xl font-semibold">Connect {clientName} to MALPINOHDISTRO</h1>
         <p className="text-sm text-muted-foreground">
-          {clientName} is asking to access your MALPINOHDISTRO account. It will be able to read data and use tools <strong>as you</strong>, subject to your role and RLS policies.
+          {clientName} is requesting the permissions listed below for your MALPINOHDISTRO account. Accept only if you trust this application. Rejecting will deny this access request.
         </p>
         {scopes.length > 0 && (
           <div className="text-xs text-muted-foreground">
@@ -116,14 +116,14 @@ export default function OAuthConsent() {
             onClick={() => decide(true)}
             className="flex-1 rounded-lg bg-primary text-primary-foreground py-2.5 font-medium hover:opacity-90 disabled:opacity-50"
           >
-            {busy ? "Working…" : "Approve"}
+            {busy ? "Working…" : "Accept access"}
           </button>
           <button
             disabled={busy}
             onClick={() => decide(false)}
             className="flex-1 rounded-lg border border-border py-2.5 font-medium hover:bg-muted disabled:opacity-50"
           >
-            Deny
+            Reject access
           </button>
         </div>
       </div>
