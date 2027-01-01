@@ -100,6 +100,7 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
     { label: 'Pending', value: 'Pending' },
     { label: 'Approved', value: 'Approved' },
     { label: 'Rejected', value: 'Rejected' },
+    { label: 'Changes Requested', value: 'ChangesRequested' },
     { label: 'Take Down', value: 'TakeDown' },
     { label: 'Take Down Requested', value: 'TakeDownRequested' },
   ];
@@ -129,17 +130,18 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
   
   const handleStatusChange = async () => {
     if (!selectedRelease || !selectedStatus || updating) return;
-    if (selectedStatus === 'Rejected' && !rejectionReason.trim()) {
+    if ((selectedStatus === 'Rejected' || selectedStatus === 'ChangesRequested') && !rejectionReason.trim()) {
       toast.error('Please provide a reason for rejection');
       return;
     }
     setUpdating(true);
     try {
-      const result = await updateReleaseStatus(selectedRelease.id, selectedStatus as any, selectedStatus === 'Rejected' ? rejectionReason : undefined);
+      const result = await updateReleaseStatus(selectedRelease.id, selectedStatus as any, (selectedStatus === 'Rejected' || selectedStatus === 'ChangesRequested') ? rejectionReason : undefined);
       if (result.success && result.data) {
         onReleaseUpdate(selectedRelease.id, selectedStatus, result.data);
         if (selectedStatus === 'Approved') toast.success('Release approved and artist notified via email');
         else if (selectedStatus === 'Rejected') toast.success('Release rejected and artist notified via email');
+        else if (selectedStatus === 'ChangesRequested') toast.success('Correction request sent and artist notified by email');
         else toast.success(`Release status updated to ${selectedStatus}`);
         setStatusDialogOpen(false);
         setSelectedRelease(null);
@@ -825,15 +827,15 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
                     </SelectContent>
                   </Select>
                 </div>
-                {selectedStatus === 'Rejected' && (
+                {(selectedStatus === 'Rejected' || selectedStatus === 'ChangesRequested') && (
                   <div className="grid grid-cols-1 sm:grid-cols-4 items-start gap-4">
-                    <Label htmlFor="rejectionReason" className="sm:text-right pt-2">Reason</Label>
+                    <Label htmlFor="rejectionReason" className="sm:text-right pt-2">{selectedStatus === "ChangesRequested" ? "Correction notes" : "Reason"}</Label>
                     <Textarea
                       id="rejectionReason"
                       value={rejectionReason}
                       onChange={(e) => setRejectionReason(e.target.value)}
                       className="sm:col-span-3"
-                      placeholder="Explain why this release is being rejected..."
+                      placeholder={selectedStatus === "ChangesRequested" ? "Describe exactly what the artist must correct (artwork, metadata, credits, etc.)..." : "Explain why this release is being rejected..."}
                       rows={3}
                     />
                   </div>
@@ -841,8 +843,8 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
               </div>
               <DialogFooter className="flex-col sm:flex-row gap-2">
                 <Button type="button" variant="outline" onClick={() => { setStatusDialogOpen(false); setSelectedRelease(null); setSelectedStatus(''); setRejectionReason(''); }} disabled={updating}>Cancel</Button>
-                <Button type="button" onClick={handleStatusChange} disabled={updating || !selectedStatus || (selectedStatus === 'Rejected' && !rejectionReason.trim())} variant={selectedStatus === 'Rejected' ? 'destructive' : 'default'}>
-                  {updating ? 'Updating...' : selectedStatus === 'Approved' ? 'Approve Release' : selectedStatus === 'Rejected' ? 'Reject Release' : 'Save changes'}
+                <Button type="button" onClick={handleStatusChange} disabled={updating || !selectedStatus || ((selectedStatus === 'Rejected' || selectedStatus === 'ChangesRequested') && !rejectionReason.trim())} variant={selectedStatus === 'Rejected' ? 'destructive' : 'default'}>
+                  {updating ? 'Updating...' : selectedStatus === 'Approved' ? 'Approve Release' : selectedStatus === 'Rejected' ? 'Reject Release' : selectedStatus === 'ChangesRequested' ? 'Request Corrections' : 'Save changes'}
                 </Button>
               </DialogFooter>
             </DialogContent>
