@@ -467,7 +467,7 @@ const Settings = () => {
                   </div>
 
                   <div>
-                    <Label htmlFor="country_of_residence" className="text-slate-700 dark:text-slate-300">Country of Residence *</Label>
+                    <Label htmlFor="country_of_residence" className="text-slate-700 dark:text-slate-300">Country/Region of Residence *</Label>
                     <select id="country_of_residence" value={formData.country_of_residence} onChange={(e) => handleInputChange('country_of_residence', e.target.value)} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                       <option value="">Select your country or region</option>
                       {COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}
@@ -707,10 +707,10 @@ const Settings = () => {
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"><User className="h-6 w-6" /></div>
             <h2 id="profile-completion-title" className="text-xl font-semibold text-slate-900 dark:text-white">Complete your account information</h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">To continue using MALPINOHDISTRO, all artist and label accounts must add a phone number and country of residence. Social media links are optional. Please update the required details below.</p>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">To continue using MALPINOHDISTRO, all artist and label accounts must add a phone number and country/region of residence. Social media links are optional. Please update the required details below.</p>
             <div className="mt-5 space-y-4">
               <div><Label htmlFor="required-phone">Phone number *</Label><Input id="required-phone" type="tel" autoComplete="tel" value={formData.phone_number} onChange={(e) => handleInputChange('phone_number', e.target.value)} placeholder="+234 800 000 0000" /></div>
-              <div><Label htmlFor="required-country">Country of residence *</Label><select id="required-country" value={formData.country_of_residence} onChange={(e) => handleInputChange('country_of_residence', e.target.value)} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="">Select your country or region</option>{COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}</select></div>
+              <div><Label htmlFor="required-country">Country/Region of residence *</Label><select id="required-country" value={formData.country_of_residence} onChange={(e) => handleInputChange('country_of_residence', e.target.value)} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="">Select your country or region</option>{COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}</select></div>
               <p className="text-xs text-slate-500">Instagram, TikTok and Facebook links can be added later under Profile Information.</p>
             </div>
             <Button className="mt-6 w-full" onClick={handleSaveProfile} disabled={saving || !formData.phone_number.trim() || !formData.country_of_residence}>{saving ? 'Saving account details…' : 'Save and continue'}</Button>
