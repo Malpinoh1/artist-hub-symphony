@@ -66,9 +66,25 @@ const Auth = () => {
   }>({ show: false, type: 'info', title: '', message: '' });
   
   useEffect(() => {
-    // Don't check session on mount - let the login process complete first
-    // The auth state is managed by AuthContext
-  }, [navigate]);
+    if (searchParams.get('oauth2fa_error') === '1') {
+      setError('We could not complete the extra email verification for your external sign-in. Please try again.');
+      return;
+    }
+    if (searchParams.get('oauth2fa') !== '1') return;
+    const pendingRaw = sessionStorage.getItem('malpinoh_oauth_2fa_pending');
+    try {
+      const pending = pendingRaw ? JSON.parse(pendingRaw) : null;
+      if (pending?.userId && pending?.challengeId && pending?.provider && pending?.email) {
+        setPendingSession({ ...pending, oauth: true });
+        setEmail(pending.email);
+        setNeedsTwoFactor(true);
+      } else {
+        setError('Your sign-in verification session has expired. Please sign in again.');
+      }
+    } catch {
+      setError('Your sign-in verification session is invalid. Please sign in again.');
+    }
+  }, [searchParams]);
 
   // Preserve an incoming Collective referral through signup / login / email confirmation.
   useEffect(() => {
@@ -384,6 +400,32 @@ const Auth = () => {
 
 
   const handle2FAVerificationSuccess = async () => {
+    if (pendingSession?.oauth) {
+      const pending = pendingSession;
+      sessionStorage.removeItem('malpinoh_oauth_2fa_pending');
+      sessionStorage.setItem('malpinoh_oauth_2fa_verified', JSON.stringify({
+        userId: pending.userId,
+        expiresAt: Date.now() + 2 * 60 * 1000,
+      }));
+      setNeedsTwoFactor(false);
+      setPendingSession(null);
+      setLoading(true);
+      try {
+        const { error: oauthError } = await supabase.auth.signInWithOAuth({
+          provider: pending.provider as any,
+          options: {
+            redirectTo: `${window.location.origin}${pending.returnTo || '/dashboard'}`,
+          },
+        });
+        if (oauthError) throw oauthError;
+      } catch (error: any) {
+        sessionStorage.removeItem('malpinoh_oauth_2fa_verified');
+        setLoading(false);
+        setError(error.message || 'Could not resume your external sign-in.');
+      }
+      return;
+    }
+
     // The user must re-enter the password after OTP verification. This creates a
     // fresh authenticated session only after both factors have been proven.
     setVerifiedTwoFactorEmail(pendingSession?.email || email.trim().toLowerCase());
@@ -394,6 +436,7 @@ const Auth = () => {
   };
 
   const handleBack2FA = () => {
+    if (pendingSession?.oauth) sessionStorage.removeItem('malpinoh_oauth_2fa_pending');
     setNeedsTwoFactor(false);
     setShowRecovery(false);
     setPendingSession(null);
