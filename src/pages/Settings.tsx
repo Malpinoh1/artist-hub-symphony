@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, Settings as SettingsIcon, Shield, Bell, Palette, Key, CreditCard, Calendar, CheckCircle, XCircle } from 'lucide-react';
+import { User, Settings as SettingsIcon, Shield, Bell, Palette, Key, CreditCard, Calendar, CheckCircle, XCircle, Mail } from 'lucide-react';
 import AnimatedCard from '../components/AnimatedCard';
 import InviteNotifications from '../components/InviteNotifications';
 import { TwoFactorSetup } from '../components/TwoFactorSetup';
@@ -99,7 +99,7 @@ const Settings = () => {
       const { data: profileData, error: fetchError } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', session.user.id)
+        .eq('user_id', session.user.id)
         .maybeSingle();
 
       if (fetchError && fetchError.code !== 'PGRST116') {
@@ -593,10 +593,16 @@ const Settings = () => {
                   </div>
 
                   <div>
-                    <h3 className="font-medium mb-2 text-slate-900 dark:text-white">Two-Factor Authentication</h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                      {formData.two_factor_enabled ? 'Manage your 2FA settings' : 'Add an extra layer of security'}
+                    <h3 className="font-medium mb-2 text-slate-900 dark:text-white">Email Two-Factor Authentication</h3>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
+                      {formData.two_factor_enabled
+                        ? 'Enabled: a four-digit, one-time code will be sent to your registered email every time you sign in.'
+                        : 'Protect your account. After your password, you will enter a four-digit code sent to your registered email.'}
                     </p>
+                    <div className="mb-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <Mail className="h-3.5 w-3.5" />
+                      <span className="break-all">{currentUser?.email || 'Your account email'}</span>
+                    </div>
                     <div className="flex items-center gap-2 mb-3">
                       <Badge variant={formData.two_factor_enabled ? "default" : "secondary"}>
                         {formData.two_factor_enabled ? 'Enabled' : 'Disabled'}
@@ -608,7 +614,7 @@ const Settings = () => {
                       onClick={handleEnable2FA}
                     >
                       <Shield className="w-4 h-4 mr-2" />
-                      {formData.two_factor_enabled ? 'Manage 2FA' : 'Enable 2FA'}
+                      {formData.two_factor_enabled ? 'Manage Email 2FA' : 'Enable Email 2FA'}
                     </Button>
                   </div>
                 </div>
