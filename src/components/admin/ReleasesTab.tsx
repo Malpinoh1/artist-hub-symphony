@@ -114,6 +114,8 @@ const ReleasesTab: React.FC<ReleasesTabProps> = ({ releases, loading, onReleaseU
         return 'bg-red-100 text-red-700';
       case 'TakeDownRequested':
         return 'bg-orange-100 text-orange-700';
+      case 'ChangesRequested':
+        return 'bg-amber-100 text-amber-700';
       case 'Processing':
         return 'bg-amber-100 text-amber-700';
       default:
