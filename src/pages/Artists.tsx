@@ -190,6 +190,9 @@ const Artists = () => {
                 <Link to="/auth" className="btn-primary px-6 py-3">
                   Create free account
                 </Link>
+                <Link to="/labels" className="px-6 py-3 rounded-lg border border-border font-medium hover:bg-secondary transition-colors">
+                  For record labels
+                </Link>
                 <Link
                   to="/distribution"
                   className="px-6 py-3 rounded-lg border border-border font-medium hover:bg-secondary transition-colors"
