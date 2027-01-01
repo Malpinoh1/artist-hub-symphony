@@ -331,6 +331,9 @@ const Auth = () => {
         await completeLogin(data.user);
       }
     } catch (error: any) {
+      // Never leave a password-authenticated session active when the second factor
+      // could not be issued or the login flow did not complete.
+      await supabase.auth.signOut();
       console.error('Error logging in:', error);
       setError(error.message || "An error occurred during login");
       showNotification('error', 'Login Failed', 'Please try again.');
