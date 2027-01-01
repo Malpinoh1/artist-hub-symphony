@@ -31,18 +31,25 @@ const layout = (title: string, description: string, path: string, body: string, 
 <meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(image)}"><meta name="twitter:image:alt" content="${esc(title)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f4f4f5;font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1080px;margin:auto;padding:48px 22px 80px}header{max-width:850px;margin:0 auto 44px;text-align:center}
-h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;margin:14px 0 18px}h2{font-size:1.65rem;line-height:1.3;margin:34px 0 12px}
-h3{font-size:1.12rem;margin:0 0 8px}p{color:#c8c8ce;margin:8px 0 16px}a{color:#c4a7ff}
-.eyebrow{font-size:12px;letter-spacing:.18em;color:#c4a7ff;font-weight:700}.lead{font-size:1.15rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px;margin:22px 0}
-article,.panel{border:1px solid #333;border-radius:14px;padding:20px;background:#121212}
-.links{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0}footer{border-top:1px solid #333;margin-top:48px;padding-top:20px;color:#aaa}
+.seo-prerender-shell{color-scheme:light;background:#fff;color:#111827;font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.seo-prerender-shell *{box-sizing:border-box}
+.seo-prerender-shell main{max-width:1080px;margin:auto;padding:48px 22px 80px}
+.seo-prerender-shell header{max-width:850px;margin:0 auto 44px;text-align:center}
+.seo-prerender-shell h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;margin:14px 0 18px;color:#111827}
+.seo-prerender-shell h2{font-size:1.65rem;line-height:1.3;margin:34px 0 12px;color:#111827}
+.seo-prerender-shell h3{font-size:1.12rem;margin:0 0 8px;color:#111827}
+.seo-prerender-shell p{color:#52525b;margin:8px 0 16px}
+.seo-prerender-shell a{color:#6d28d9}
+.seo-prerender-shell .eyebrow{font-size:12px;letter-spacing:.18em;color:#6d28d9;font-weight:700}
+.seo-prerender-shell .lead{font-size:1.15rem}
+.seo-prerender-shell .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px;margin:22px 0}
+.seo-prerender-shell article,.seo-prerender-shell .panel{border:1px solid #e5e7eb;border-radius:14px;padding:20px;background:#fff}
+.seo-prerender-shell .links{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0}
+.seo-prerender-shell footer{border-top:1px solid #e5e7eb;margin-top:48px;padding-top:20px;color:#71717a}
 </style>
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>` : ''}
 ${assetTags}
-</head><body><div id="root"><main>${body}</main></div></body></html>`;
+</head><body><div id="root"><div class="seo-prerender-shell"><main>${body}</main></div></div></body></html>`;
 };
 
 const nav = '<nav class="links"><a href="/">Home</a><a href="/artists">Artists</a><a href="/labels">Labels</a><a href="/distribution">Distribution</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/blog">Blog</a><a href="/contact">Contact</a></nav>';
