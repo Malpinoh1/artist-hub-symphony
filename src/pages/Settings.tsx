@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { supabase } from '../integrations/supabase/client';
 import { useToast } from '../hooks/use-toast';
 import AccountNameField from '../components/AccountNameField';
+import { COUNTRIES } from '../lib/countries';
 
 interface UserProfile {
   id: string;
@@ -25,6 +26,11 @@ interface UserProfile {
   email_notifications?: boolean;
   marketing_emails?: boolean;
   two_factor_enabled?: boolean;
+  phone_number?: string;
+  country_of_residence?: string;
+  instagram_url?: string;
+  tiktok_url?: string;
+  facebook_url?: string;
 }
 
 interface SubscriptionData {
@@ -43,10 +49,16 @@ const Settings = () => {
   const [subscriptionData, setSubscriptionData] = useState<SubscriptionData | null>(null);
   const [loadingSubscription, setLoadingSubscription] = useState(false);
   const [show2FASetup, setShow2FASetup] = useState(false);
+  const [showProfileCompletion, setShowProfileCompletion] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [formData, setFormData] = useState({
     full_name: '',
     username: '',
+    phone_number: '',
+    country_of_residence: '',
+    instagram_url: '',
+    tiktok_url: '',
+    facebook_url: '',
     bio: '',
     website: '',
     email_notifications: true,
@@ -113,6 +125,11 @@ const Settings = () => {
         setFormData({
           full_name: profileData.full_name || '',
           username: profileData.username || '',
+          phone_number: profileData.phone_number || '',
+          country_of_residence: profileData.country_of_residence || '',
+          instagram_url: profileData.instagram_url || '',
+          tiktok_url: profileData.tiktok_url || '',
+          facebook_url: profileData.facebook_url || '',
           bio: profileData.bio || '',
           website: profileData.website || '',
           email_notifications: profileData.email_notifications ?? true,
@@ -120,6 +137,7 @@ const Settings = () => {
           dark_mode: false,
           two_factor_enabled: profileData.two_factor_enabled ?? false
         });
+        setShowProfileCompletion(!profileData.phone_number?.trim() || !profileData.country_of_residence?.trim());
       } else {
         console.log("No profile found, creating one with default settings");
         // Create profile with proper defaults
@@ -130,6 +148,11 @@ const Settings = () => {
           full_name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || '',
           email_notifications: true,
           marketing_emails: true,
+          phone_number: session.user.user_metadata?.phone_number || '',
+          country_of_residence: session.user.user_metadata?.country_of_residence || '',
+          instagram_url: session.user.user_metadata?.instagram_url || '',
+          tiktok_url: session.user.user_metadata?.tiktok_url || '',
+          facebook_url: session.user.user_metadata?.facebook_url || '',
           bio: '',
           website: '',
           avatar_url: null
@@ -150,6 +173,8 @@ const Settings = () => {
           setFormData({
             full_name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || '',
             username: session.user.email || '',
+            phone_number: session.user.user_metadata?.phone_number || '',
+            country_of_residence: session.user.user_metadata?.country_of_residence || '',
             bio: '',
             website: '',
             email_notifications: true,
@@ -163,6 +188,11 @@ const Settings = () => {
           setFormData({
             full_name: newProfile.full_name || '',
             username: newProfile.username || '',
+            phone_number: newProfile.phone_number || '',
+            country_of_residence: newProfile.country_of_residence || '',
+            instagram_url: newProfile.instagram_url || '',
+            tiktok_url: newProfile.tiktok_url || '',
+            facebook_url: newProfile.facebook_url || '',
             bio: newProfile.bio || '',
             website: newProfile.website || '',
             email_notifications: newProfile.email_notifications ?? true,
@@ -170,6 +200,7 @@ const Settings = () => {
             dark_mode: false,
             two_factor_enabled: newProfile.two_factor_enabled ?? false
           });
+          setShowProfileCompletion(!newProfile.phone_number?.trim() || !newProfile.country_of_residence?.trim());
         }
       }
 
@@ -252,6 +283,12 @@ const Settings = () => {
       return;
     }
 
+    if (!formData.phone_number.trim() || !formData.country_of_residence) {
+      toast({ title: 'Required account information', description: 'Please add your phone number and country of residence.', variant: 'destructive' });
+      setShowProfileCompletion(true);
+      return;
+    }
+
     try {
       setSaving(true);
       console.log("Saving profile data:", formData);
@@ -261,6 +298,11 @@ const Settings = () => {
         username: formData.username.trim() || currentUser.email || '',
         bio: formData.bio.trim(),
         website: formData.website.trim(),
+        phone_number: formData.phone_number.trim(),
+        country_of_residence: formData.country_of_residence,
+        instagram_url: formData.instagram_url.trim(),
+        tiktok_url: formData.tiktok_url.trim(),
+        facebook_url: formData.facebook_url.trim(),
         email_notifications: formData.email_notifications,
         marketing_emails: formData.marketing_emails
       };
@@ -279,6 +321,8 @@ const Settings = () => {
 
       console.log("Profile saved successfully:", updatedProfile);
       setUserProfile(updatedProfile);
+      setShowProfileCompletion(false);
+      await supabase.from('artists').update({ phone: formData.phone_number.trim() }).eq('id', currentUser.id);
 
       // Show specific message for marketing email changes
       if (formData.marketing_emails !== userProfile?.marketing_emails) {
@@ -415,6 +459,32 @@ const Settings = () => {
                       placeholder="Tell us about yourself"
                       className="mt-1"
                     />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="phone_number" className="text-slate-700 dark:text-slate-300">Phone Number *</Label>
+                    <Input id="phone_number" type="tel" autoComplete="tel" value={formData.phone_number} onChange={(e) => handleInputChange('phone_number', e.target.value)} placeholder="+234 800 000 0000" className="mt-1" />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="country_of_residence" className="text-slate-700 dark:text-slate-300">Country of Residence *</Label>
+                    <select id="country_of_residence" value={formData.country_of_residence} onChange={(e) => handleInputChange('country_of_residence', e.target.value)} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                      <option value="">Select your country or region</option>
+                      {COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="instagram_url" className="text-slate-700 dark:text-slate-300">Instagram URL (optional)</Label>
+                    <Input id="instagram_url" type="url" value={formData.instagram_url} onChange={(e) => handleInputChange('instagram_url', e.target.value)} placeholder="https://instagram.com/yourhandle" className="mt-1" />
+                  </div>
+                  <div>
+                    <Label htmlFor="tiktok_url" className="text-slate-700 dark:text-slate-300">TikTok URL (optional)</Label>
+                    <Input id="tiktok_url" type="url" value={formData.tiktok_url} onChange={(e) => handleInputChange('tiktok_url', e.target.value)} placeholder="https://tiktok.com/@yourhandle" className="mt-1" />
+                  </div>
+                  <div>
+                    <Label htmlFor="facebook_url" className="text-slate-700 dark:text-slate-300">Facebook URL (optional)</Label>
+                    <Input id="facebook_url" type="url" value={formData.facebook_url} onChange={(e) => handleInputChange('facebook_url', e.target.value)} placeholder="https://facebook.com/yourprofile" className="mt-1" />
                   </div>
 
                   <div>
@@ -632,6 +702,22 @@ const Settings = () => {
         )}
       
       
+      {showProfileCompletion && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="profile-completion-title">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"><User className="h-6 w-6" /></div>
+            <h2 id="profile-completion-title" className="text-xl font-semibold text-slate-900 dark:text-white">Complete your account information</h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">To continue using MALPINOHDISTRO, all artist and label accounts must add a phone number and country of residence. Social media links are optional. Please update the required details below.</p>
+            <div className="mt-5 space-y-4">
+              <div><Label htmlFor="required-phone">Phone number *</Label><Input id="required-phone" type="tel" autoComplete="tel" value={formData.phone_number} onChange={(e) => handleInputChange('phone_number', e.target.value)} placeholder="+234 800 000 0000" /></div>
+              <div><Label htmlFor="required-country">Country of residence *</Label><select id="required-country" value={formData.country_of_residence} onChange={(e) => handleInputChange('country_of_residence', e.target.value)} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="">Select your country or region</option>{COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}</select></div>
+              <p className="text-xs text-slate-500">Instagram, TikTok and Facebook links can be added later under Profile Information.</p>
+            </div>
+            <Button className="mt-6 w-full" onClick={handleSaveProfile} disabled={saving || !formData.phone_number.trim() || !formData.country_of_residence}>{saving ? 'Saving account details…' : 'Save and continue'}</Button>
+          </div>
+        </div>
+      )}
+
       <TwoFactorSetup
         isOpen={show2FASetup}
         onClose={() => setShow2FASetup(false)}
