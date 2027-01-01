@@ -171,7 +171,7 @@ const BlogPost = () => {
         <Navbar />
 
         <main className="pt-24 pb-16">
-          <div className="container mx-auto px-4 max-w-3xl">
+          <div className="container mx-auto px-4 max-w-4xl">
             <Link
               to="/blog"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-8 transition-colors"
