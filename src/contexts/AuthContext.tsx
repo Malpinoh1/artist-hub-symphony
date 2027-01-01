@@ -55,13 +55,81 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Subscribe before restoring the session so login/logout events are not missed.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
       receivedAuthEvent = true;
-      // Observe every successful sign-in centrally so alternate login forms and
-      // OAuth redirects cannot bypass the security alert. A delayed session check
-      // below filters out password sessions immediately discarded for 2FA.
-      if (event === 'SIGNED_IN' && newSession?.user) {
-        scheduleLoginSecurityAlert(newSession.user.id);
-      }
       if (!active) return;
+
+      const provider = newSession?.user?.app_metadata?.provider;
+      const isExternalSignIn = event === 'SIGNED_IN' && !!newSession?.user && !!provider && provider !== 'email';
+
+      if (isExternalSignIn && newSession?.user) {
+        const markerRaw = sessionStorage.getItem('malpinoh_oauth_2fa_verified');
+        let verifiedMarker: { userId?: string; expiresAt?: number } | null = null;
+        try { verifiedMarker = markerRaw ? JSON.parse(markerRaw) : null; } catch { verifiedMarker = null; }
+        if (verifiedMarker?.userId === newSession.user.id && Number(verifiedMarker.expiresAt) > Date.now()) {
+          sessionStorage.removeItem('malpinoh_oauth_2fa_verified');
+          scheduleLoginSecurityAlert(newSession.user.id);
+          setSession(newSession);
+          setUser(newSession.user);
+          setIsLoading(false);
+          return;
+        }
+        if (markerRaw) sessionStorage.removeItem('malpinoh_oauth_2fa_verified');
+
+        // Hold external-provider sessions outside the app until email OTP is verified.
+        setSession(null);
+        setUser(null);
+        setIsLoading(true);
+        const oauthSession = newSession;
+        window.setTimeout(async () => {
+          try {
+            const { data: profile, error: profileError } = await supabase
+              .from('profiles')
+              .select('two_factor_enabled')
+              .eq('user_id', oauthSession.user.id)
+              .maybeSingle();
+            if (profileError) throw profileError;
+
+            if (profile?.two_factor_enabled) {
+              const { data: challenge, error: sendError } = await supabase.functions.invoke('email-2fa-send', {
+                body: { purpose: 'login' },
+              });
+              if (sendError || !challenge?.success || !challenge?.challengeId) {
+                throw sendError || new Error(challenge?.error || 'Could not send email verification code.');
+              }
+              const returnTo = window.location.pathname + window.location.search;
+              sessionStorage.setItem('malpinoh_oauth_2fa_pending', JSON.stringify({
+                userId: oauthSession.user.id,
+                email: oauthSession.user.email,
+                provider,
+                challengeId: challenge.challengeId,
+                returnTo: returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/dashboard',
+              }));
+              await supabase.auth.signOut();
+              window.location.assign('/auth?mode=login&oauth2fa=1');
+              return;
+            }
+
+            const { data: current } = await supabase.auth.getSession();
+            if (active && current.session?.user.id === oauthSession.user.id) {
+              scheduleLoginSecurityAlert(oauthSession.user.id);
+              setSession(current.session);
+              setUser(current.session.user);
+              setIsLoading(false);
+            }
+          } catch (error) {
+            console.error('OAuth two-factor verification gate failed:', error);
+            await supabase.auth.signOut();
+            if (active) {
+              setSession(null);
+              setUser(null);
+              setIsLoading(false);
+            }
+            window.location.assign('/auth?mode=login&oauth2fa_error=1');
+          }
+        }, 0);
+        return;
+      }
+
+      if (event === 'SIGNED_IN' && newSession?.user) scheduleLoginSecurityAlert(newSession.user.id);
       setSession(newSession);
       setUser(newSession?.user ?? null);
       setIsLoading(false);
