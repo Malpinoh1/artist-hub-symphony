@@ -106,7 +106,7 @@ export function TwoFactorRecovery({ userEmail, onBack, onRecoverySuccess }: TwoF
           </div>
           <CardTitle>Recover 2FA Access</CardTitle>
           <CardDescription>
-            Lost access to your authenticator app? We'll send a recovery code to your email.
+            Need to recover your account? We'll send a recovery code to your registered email address.
           </CardDescription>
         </CardHeader>
         
