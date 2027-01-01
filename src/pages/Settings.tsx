@@ -257,8 +257,6 @@ const Settings = () => {
       console.log("Saving profile data:", formData);
 
       const profileData = {
-        id: currentUser.id,
-        user_id: currentUser.id,
         full_name: formData.full_name.trim() || currentUser.email?.split('@')[0] || '',
         username: formData.username.trim() || currentUser.email || '',
         bio: formData.bio.trim(),
@@ -269,10 +267,8 @@ const Settings = () => {
 
       const { data: updatedProfile, error } = await supabase
         .from('profiles')
-        .upsert([profileData], { 
-          onConflict: 'id',
-          ignoreDuplicates: false 
-        })
+        .update(profileData)
+        .eq('user_id', currentUser.id)
         .select()
         .single();
 
