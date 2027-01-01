@@ -68,7 +68,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'understanding-royalties-and-splits',
-    featuredImage: 'https://images.unsplash.com/photo-1461360228754-6e81c478b882?fit=crop&w=1200&h=630&q=85',
+    featuredImage: 'https://images.unsplash.com/photo-1598653222000-6b7b7a552625?fit=crop&w=1200&h=630&q=85',
     imageAlt: 'Vinyl records representing music royalties and catalogue ownership',
     title: 'Understanding streaming royalties, splits and statements',
     excerpt:
