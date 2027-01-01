@@ -139,7 +139,7 @@ export async function updateReleaseArtistName(releaseId: string, artistName: str
     }
     
     console.log('Release artist name updated successfully:', updatedRelease);
-    return { success: true, data: updatedRelease, correctionEmailSent };
+    return { success: true, data: updatedRelease };
   } catch (error) {
     console.error('Error in updateReleaseArtistName:', error);
     return { success: false, error };
@@ -386,7 +386,7 @@ export async function updateReleaseStatus(
         }
       } catch (emailError) { console.error('Error sending release status notification:', emailError); }
     }
-    return { success: true, data: updatedRelease };
+    return { success: true, data: updatedRelease, correctionEmailSent };
   } catch (error) { console.error('Error in updateReleaseStatus:', error); return { success: false, error }; }
 }
 
