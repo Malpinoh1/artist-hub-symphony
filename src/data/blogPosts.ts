@@ -21,7 +21,7 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'how-music-distribution-works',
-    featuredImage: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=85',
+    featuredImage: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&h=630&q=85',
     imageAlt: 'Professional music recording studio with mixing equipment',
     title: 'How music distribution actually works for independent artists',
     excerpt:
@@ -68,7 +68,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'understanding-royalties-and-splits',
-    featuredImage: 'https://images.unsplash.com/photo-1461360228754-6e81c478b882?auto=format&fit=crop&w=1200&q=85',
+    featuredImage: 'https://images.unsplash.com/photo-1461360228754-6e81c478b882?auto=format&fit=crop&w=1200&h=630&q=85',
     imageAlt: 'Vinyl records representing music royalties and catalogue ownership',
     title: 'Understanding streaming royalties, splits and statements',
     excerpt:
@@ -106,7 +106,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'release-checklist-before-you-submit',
-    featuredImage: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=85',
+    featuredImage: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&h=630&q=85',
     imageAlt: 'Recording artist preparing a music release in a studio',
     title: 'The release checklist to run before you hit submit',
     excerpt:
@@ -149,7 +149,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'growing-an-audience-after-release-day',
-    featuredImage: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85',
+    featuredImage: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&h=630&q=85',
     imageAlt: 'Live music audience at a concert',
     title: 'Growing an audience after release day',
     excerpt:
