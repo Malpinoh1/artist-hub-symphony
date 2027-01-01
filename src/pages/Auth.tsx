@@ -335,7 +335,13 @@ const Auth = () => {
           const { data: challenge, error: sendError } = await supabase.functions.invoke('email-2fa-send', {
             body: { purpose: 'login' },
           });
-          if (sendError) throw sendError;
+          if (sendError) {
+            const status = (sendError as any)?.context?.status;
+            if (status === 429) {
+              throw new Error('Too many verification code requests. Please wait before requesting another code, then sign in again.');
+            }
+            throw sendError;
+          }
           if (!challenge?.success || !challenge?.challengeId) {
             throw new Error(challenge?.error || 'Could not send your email verification code.');
           }
