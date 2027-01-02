@@ -16,8 +16,8 @@ Deno.serve(async (req: Request) => {
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return new Response(JSON.stringify({ error: "Enter a valid email address." }), { status: 400, headers: { ...headers, "Content-Type": "application/json" } });
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const brevoApiKey = Deno.env.get("BREVO_API_KEY");
-    if (!supabaseUrl || !serviceRoleKey || !brevoApiKey) {
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    if (!supabaseUrl || !serviceRoleKey || !resendApiKey) {
       console.error("Password reset is missing required server configuration.");
       return new Response(JSON.stringify({ error: "Password reset is temporarily unavailable." }), { status: 500, headers: { ...headers, "Content-Type": "application/json" } });
     }
@@ -27,13 +27,13 @@ Deno.serve(async (req: Request) => {
       console.info("Password recovery requested; no email sent for this address.");
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { ...headers, "Content-Type": "application/json" } });
     }
-    const mailResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
+    const mailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { "api-key": brevoApiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ sender: { name: "MALPINOHdistro", email: "no-reply@malpinohdistro.com.ng" }, to: [{ email }], templateId: 29, params: { resetLink: data.properties.action_link } }),
+      headers: { "Authorization": `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "MALPINOHDISTRO <no-reply@malpinohdistro.com.ng>", to: [email], subject: "Reset your MALPINOHDISTRO password", html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#172033"><h2>Reset your password</h2><p>We received a request to reset your MALPINOHDISTRO account password.</p><p style="margin:28px 0"><a href="${data.properties.action_link}" style="background:#6d28d9;color:#fff;padding:14px 22px;border-radius:8px;text-decoration:none;font-weight:700">Reset password</a></p><p>If you did not request this, ignore this email. This secure link expires in 24 hours.</p><p style="color:#6b7280;font-size:12px">MALPINOHDISTRO LTD · malpinohdistro.com.ng</p></div>` }),
     });
     if (!mailResponse.ok) {
-      console.error("Brevo password reset email failed:", mailResponse.status, await mailResponse.text());
+      console.error("Resend password reset email failed:", mailResponse.status, await mailResponse.text());
       return new Response(JSON.stringify({ error: "We couldn't send the reset email. Please try again shortly." }), { status: 502, headers: { ...headers, "Content-Type": "application/json" } });
     }
     return new Response(JSON.stringify({ success: true }), { status: 200, headers: { ...headers, "Content-Type": "application/json" } });
