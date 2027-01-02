@@ -84,7 +84,7 @@ export async function sendBrandedEmail(to: string, subject: string, html: string
   const body = await res.text();
   if (!res.ok) {
     console.error(`Resend failed [${res.status}]: ${body}`);
-    throw new Error(`Brevo failed [${res.status}]: ${body}`);
+    throw new Error(`Resend failed [${res.status}]: ${body}`);
   }
   return body;
 }
