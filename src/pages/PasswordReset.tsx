@@ -46,7 +46,7 @@ const PasswordReset = () => {
     try {
       setLoading(true);
       
-      // Generate the signed recovery link server-side and send one branded email through Brevo.
+      // Generate the signed recovery link server-side and send one branded email through Resend.
       const { error: resetError } = await supabase.functions.invoke('request-password-reset', {
         body: { email },
       });
