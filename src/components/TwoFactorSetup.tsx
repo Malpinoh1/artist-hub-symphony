@@ -47,7 +47,20 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       const { data, error } = await supabase.functions.invoke('email-2fa-send', {
         body: { purpose: 'enable' },
       });
-      if (error) throw error;
+      if (error) {
+        const functionError = error as any;
+        let serverMessage: string | undefined;
+        try {
+          const response = functionError?.context;
+          if (response && typeof response.clone === 'function') {
+            const body = await response.clone().json();
+            serverMessage = body?.error || body?.message;
+          }
+        } catch {
+          // Use the fallback below when the response is not JSON.
+        }
+        throw new Error(serverMessage || 'Could not send the verification code. Please try again shortly.');
+      }
       if (!data?.success || !data?.challengeId) throw new Error(data?.error || 'Could not send the verification code.');
       setChallengeId(data.challengeId);
       setStep('verify');
