@@ -340,11 +340,22 @@ const Auth = () => {
             body: { purpose: 'login' },
           });
           if (sendError) {
-            const status = (sendError as any)?.context?.status;
-            if (status === 429) {
-              throw new Error('Too many verification code requests. Please wait before requesting another code, then sign in again.');
+            const functionError = sendError as any;
+            const status = functionError?.context?.status;
+            let serverMessage: string | undefined;
+            try {
+              const response = functionError?.context;
+              if (response && typeof response.clone === 'function') {
+                const body = await response.clone().json();
+                serverMessage = body?.error || body?.message;
+              }
+            } catch {
+              // Keep the safe fallback message if the response is not JSON.
             }
-            throw sendError;
+            if (status === 429) {
+              throw new Error(serverMessage || 'Too many verification code requests. Please wait before requesting another code, then sign in again.');
+            }
+            throw new Error(serverMessage || 'We could not send your verification code right now. Please try again shortly.');
           }
           if (!challenge?.success || !challenge?.challengeId) {
             throw new Error(challenge?.error || 'Could not send your email verification code.');
