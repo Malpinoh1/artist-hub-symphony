@@ -1,12 +1,12 @@
 /**
- * Email utility for MALPINOHDISTRO using Brevo templates
+ * Email utility for MALPINOHDISTRO using Resend
  * All emails are sent via the send-email edge function
  */
 
 const EDGE_FUNCTION_URL = 'https://hewyffhdykietximpfbu.supabase.co/functions/v1/send-email';
 
 // ============================================
-// TEMPLATE IDS (Configured in Brevo Dashboard)
+// LEGACY TEMPLATE IDS (mapped to branded Resend email content)
 // ============================================
 export const TEMPLATE_WELCOME = 1;
 export const TEMPLATE_RELEASE_SUBMITTED = 2;
@@ -160,7 +160,7 @@ export async function sendPasswordReset(user: User, link: string): Promise<Email
 }
 
 // ============================================
-// TEAM INVITATION EMAIL (Uses dedicated edge function)
+// TEAM INVITATION EMAIL (Uses dedicated Resend-backed edge function)
 // ============================================
 
 interface TeamInviteParams {
