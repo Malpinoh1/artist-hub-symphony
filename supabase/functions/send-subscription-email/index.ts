@@ -5,7 +5,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const BREVO_API_KEY = Deno.env.get("BREVO_API_KEY");
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
 interface SubscriptionEmailRequest {
   to: string;
@@ -25,8 +25,8 @@ serve(async (req) => {
 
     console.log(`Sending subscription ${action} email to:`, to);
 
-    if (!BREVO_API_KEY) {
-      throw new Error("BREVO_API_KEY is not configured");
+    if (!RESEND_API_KEY) {
+      throw new Error("RESEND_API_KEY is not configured");
     }
 
     const subjects = {
@@ -105,16 +105,16 @@ serve(async (req) => {
       </html>
     `;
 
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "api-key": BREVO_API_KEY,
+        "api-key": RESEND_API_KEY,
       },
       body: JSON.stringify({
-        sender: { name: "MALPINOHdistro", email: "no-reply@malpinohdistro.com.ng" },
-        to: [{ email: to }],
+        from: "MALPINOHdistro <no-reply@malpinohdistro.com.ng>",
+        to: [to],
         subject: subjects[action],
         htmlContent,
       }),
@@ -122,7 +122,7 @@ serve(async (req) => {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Brevo API error:", errorText);
+      console.error("Resend API error:", errorText);
       throw new Error(`Failed to send email: ${errorText}`);
     }
 
