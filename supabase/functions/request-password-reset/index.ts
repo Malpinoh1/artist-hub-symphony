@@ -1,13 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const allowedOrigins = new Set(["https://www.malpinohdistro.com.ng", "https://malpinohdistro.com.ng"]);
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://malpinohdistro.com.ng",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 };
 Deno.serve(async (req: Request) => {
-  const origin = req.headers.get("origin");
-  const headers = { ...corsHeaders, "Access-Control-Allow-Origin": origin === "https://malpinohdistro.com.ng" ? origin : "https://malpinohdistro.com.ng" };
+  const origin = req.headers.get("origin") ?? "";
+  const headers = { ...corsHeaders, "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://www.malpinohdistro.com.ng" };
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...headers, "Content-Type": "application/json" } });
   try {
