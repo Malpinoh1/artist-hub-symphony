@@ -25,10 +25,10 @@ const handler = async (req: Request): Promise<Response> => {
     const body: TeamInviteRequest = await req.json();
     const { to, inviterName, teamName, role, inviteLink, expiresAt } = body;
 
-    const apiKey = Deno.env.get("BREVO_API_KEY");
+    const apiKey = Deno.env.get("RESEND_API_KEY");
 
     if (!apiKey) {
-      console.error("BREVO_API_KEY is not configured");
+      console.error("RESEND_API_KEY is not configured");
       return new Response(
         JSON.stringify({ error: "Email service not configured" }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -175,28 +175,28 @@ const handler = async (req: Request): Promise<Response> => {
 </html>
     `;
 
-    // Send email via Brevo API
+    // Send email via Resend API
     const emailBody = {
-      sender: { name: "MALPINOHDISTRO", email: "no-reply@malpinohdistro.com.ng" },
-      to: [{ email: to }],
+      from: "MALPINOHDISTRO <no-reply@malpinohdistro.com.ng>",
+      to: [to],
       subject: `${inviterName || 'Someone'} invited you to join ${teamName || 'their team'} on MALPINOHdistro`,
       htmlContent,
     };
 
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        "api-key": apiKey,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(emailBody),
     });
 
     const result = await response.json();
-    console.log("Brevo API response:", JSON.stringify(result));
+    console.log("Resend API response:", JSON.stringify(result));
 
     if (!response.ok) {
-      console.error("Brevo API error:", JSON.stringify(result));
+      console.error("Resend API error:", JSON.stringify(result));
       return new Response(
         JSON.stringify({ error: result.message || "Failed to send email" }),
         { status: response.status, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -205,7 +205,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Team invitation email sent successfully to:", to);
     return new Response(
-      JSON.stringify({ success: true, messageId: result.messageId }),
+      JSON.stringify({ success: true, messageId: result.id }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
 
