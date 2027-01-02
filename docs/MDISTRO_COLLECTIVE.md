@@ -21,4 +21,4 @@ RPCs: `get_my_collective_summary()`, `get_collective_admin_stats()`, `get_collec
 - `collective-apply` (public, `verify_jwt = false`) — validation, IP rate limiting (5/hour), duplicate + self-referral protection, confirmation email
 - `collective-review` (admin only via `user_is_admin`) — approve / reject / request info / under review, handle generation, member creation, referral qualification, notification emails
 
-Emails are sent through Brevo using the shared templates in `supabase/functions/_shared/collective-emails.ts`.
+Emails are sent through the shared Resend-backed templates in `supabase/functions/_shared/collective-emails.ts`.
