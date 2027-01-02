@@ -53,8 +53,8 @@ serve(async (req: Request) => {
       });
     }
 
-    const brevoKey = Deno.env.get("BREVO_API_KEY");
-    if (!brevoKey) {
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    if (!resendKey) {
       return new Response(JSON.stringify({ error: "Email service not configured" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -170,14 +170,14 @@ serve(async (req: Request) => {
       `;
 
       try {
-        const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        const res = await fetch("https://api.resend.com/emails", {
           method: "POST",
-          headers: { "api-key": brevoKey, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            sender: { name: "MALPINOHDISTRO", email: "no-reply@malpinohdistro.com.ng" },
-            to: [{ email: artist.email, name: artist.name }],
+            from: "MALPINOHDISTRO <no-reply@malpinohdistro.com.ng>",
+            to: [artist.email],
             subject: `Your ${periodText} Royalty Earnings — ${totalAmount.toFixed(2)} ${currency}`,
-            htmlContent: html,
+            html: html,
           }),
         });
         const result = await res.json();
