@@ -11,7 +11,7 @@ const EDGE_FUNCTION_URL = `https://hewyffhdykietximpfbu.supabase.co/functions/v1
 // Core email sending function via Resend
 export const sendEmail = async (to: string, subject: string, html: string): Promise<EmailResult> => {
   try {
-    console.log('Sending email via Brevo:', { to, subject });
+    console.log('Sending email via Resend:', { to, subject });
     
     const response = await fetch(EDGE_FUNCTION_URL, {
       method: 'POST',
