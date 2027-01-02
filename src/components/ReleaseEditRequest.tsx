@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Edit, AlertCircle } from 'lucide-react';
+import { Edit, AlertCircle, ImagePlus, Loader2 } from 'lucide-react';
+import { convertImageToWebp } from '@/lib/convertImageToWebp';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
@@ -18,6 +19,8 @@ interface ReleaseEditRequestProps {
 export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditRequestProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [coverArtFile, setCoverArtFile] = useState<File | null>(null);
+  const [coverArtPreview, setCoverArtPreview] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     title: release?.title || '',
     genre: release?.genre || '',
@@ -57,6 +60,27 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
 
     try {
       if (isCorrectionRequested) {
+        // Upload replacement artwork first, if the admin requested an artwork correction.
+        if (coverArtFile) {
+          const { data: { user }, error: userError } = await supabase.auth.getUser();
+          if (userError || !user) throw new Error('Your session has expired. Please sign in again.');
+          const webpFile = await convertImageToWebp(coverArtFile);
+          const objectPath = `${user.id}/${release.id}/${Date.now()}-${crypto.randomUUID()}.webp`;
+          const { error: uploadError } = await supabase.storage
+            .from('release_artwork')
+            .upload(objectPath, webpFile, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+          if (uploadError) throw uploadError;
+          const { data: publicData } = supabase.storage.from('release_artwork').getPublicUrl(objectPath);
+          const { error: artworkError } = await (supabase as any).rpc('update_release_cover_art', {
+            p_release_id: release.id,
+            p_new_cover_art_url: publicData.publicUrl,
+          });
+          if (artworkError) {
+            await supabase.storage.from('release_artwork').remove([objectPath]);
+            throw artworkError;
+          }
+        }
+
         const updateData = { ...formData };
         delete (updateData as any).reason;
         const { error } = await (supabase as any).rpc('submit_release_correction', {
@@ -131,7 +155,7 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
             <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-semibold">Admin requested corrections</p>
               <p className="mt-1 whitespace-pre-wrap">{release?.admin_notes || 'Please review your release and correct the requested information.'}</p>
-              <p className="mt-2 text-xs">Update the release information below. Use the cover-art editor on the release page if artwork needs replacing. Resubmitting returns this release to Pending Review.</p>
+              <p className="mt-2 text-xs">Update the requested information and replace the cover artwork below if needed. Resubmitting returns this release to Pending Review.</p>
             </div>
           )}
           {isApproved && (
@@ -143,6 +167,50 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {isCorrectionRequested && (
+            <div className="space-y-3 rounded-lg border p-3">
+              <div className="flex items-center gap-2">
+                <ImagePlus className="h-4 w-4" />
+                <Label htmlFor="correction-cover-art">Replace cover artwork (optional)</Label>
+              </div>
+              <div className="flex items-center gap-3">
+                <img
+                  src={coverArtPreview || release?.cover_art_url || release?.coverArt || ''}
+                  alt="Current or selected release cover artwork"
+                  className="h-20 w-20 rounded-md border object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <Input
+                    id="correction-cover-art"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={loading}
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0] || null;
+                      event.currentTarget.value = '';
+                      if (!file) return;
+                      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                        toast({ title: 'Unsupported image format', description: 'Choose a JPG, PNG, or WEBP image.', variant: 'destructive' });
+                        return;
+                      }
+                      if (file.size > 10 * 1024 * 1024) {
+                        toast({ title: 'Image is too large', description: 'Cover art must be 10 MB or smaller.', variant: 'destructive' });
+                        return;
+                      }
+                      setCoverArtFile(file);
+                      setCoverArtPreview(URL.createObjectURL(file));
+                    }}
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">JPG, PNG or WEBP · maximum 10 MB. Leave unchanged if the artwork is already correct.</p>
+                  {coverArtFile && (
+                    <Button type="button" variant="ghost" size="sm" className="mt-1 h-7 px-2" onClick={() => { setCoverArtFile(null); setCoverArtPreview(null); }}>
+                      Remove selected image
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="title">Title *</Label>
@@ -272,7 +340,7 @@ export function ReleaseEditRequest({ release, onRequestSubmitted }: ReleaseEditR
               Cancel
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Submitting...' : isCorrectionRequested ? 'Resubmit for Review' : canEdit ? 'Update Release' : 'Submit Request'}
+              {loading ? (coverArtFile ? 'Uploading artwork…' : 'Submitting...') : isCorrectionRequested ? 'Resubmit for Review' : canEdit ? 'Update Release' : 'Submit Request'}
             </Button>
           </div>
         </form>
