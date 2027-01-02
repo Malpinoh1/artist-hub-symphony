@@ -30,9 +30,9 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const apiKey = Deno.env.get("BREVO_API_KEY");
+    const apiKey = Deno.env.get("RESEND_API_KEY");
     if (!apiKey) {
-      console.error("BREVO_API_KEY is not configured");
+      console.error("RESEND_API_KEY is not configured");
       return new Response(
         JSON.stringify({ error: "Email service not configured" }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -103,25 +103,25 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Sending support reply notification to: ${to} for ticket: ${ticketSubject}`);
 
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        "api-key": apiKey,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        sender: { name: "MALPINOHDISTRO Support", email: "no-reply@malpinohdistro.com.ng" },
-        to: [{ email: to }],
+        from: "MALPINOHDISTRO Support <no-reply@malpinohdistro.com.ng>",
+        to: [to],
         subject: `Re: ${ticketSubject} - MALPINOHDISTRO Support`,
-        htmlContent: htmlContent,
+        html: htmlContent,
       }),
     });
 
     const result = await response.json();
-    console.log("Brevo API response:", JSON.stringify(result));
+    console.log("Resend API response:", JSON.stringify(result));
 
     if (!response.ok) {
-      console.error("Brevo API error:", JSON.stringify(result));
+      console.error("Resend API error:", JSON.stringify(result));
       return new Response(
         JSON.stringify({ error: result.message || "Failed to send email" }),
         { status: response.status, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -130,7 +130,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Support reply notification sent successfully to:", to);
     return new Response(
-      JSON.stringify({ success: true, messageId: result.messageId }),
+      JSON.stringify({ success: true, messageId: result.id }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
 
