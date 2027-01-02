@@ -8,7 +8,7 @@ export interface EmailResult {
 
 const EDGE_FUNCTION_URL = `https://hewyffhdykietximpfbu.supabase.co/functions/v1/send-email`;
 
-// Core email sending function via Brevo
+// Core email sending function via Resend
 export const sendEmail = async (to: string, subject: string, html: string): Promise<EmailResult> => {
   try {
     console.log('Sending email via Brevo:', { to, subject });
